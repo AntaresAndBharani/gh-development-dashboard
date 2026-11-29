@@ -54,7 +54,7 @@ specs/003-pr-review-advisor-mode/
 
 | Repository | Local Workspace / Worktree | Files Modified / Created | Branch |
 |------------|----------------------------|--------------------------|--------|
-| `AntaresAndBharani/gh-development-dashboard` | `C:\Users\rogal\workspaces\ws-setups\gh-development-dashboard` | `.specify/*`, `specs/003-*`, `.github/workflows/pr-review.yml`, `.github/workflows/prompts/pr-review.md`, `architecture-registry.json`, `app/src/main/assets/architecture-registry.json`, `ArchitectureModels.kt`, 4 test files, `README.md`, `CHANGELOG.md` | `feat/003-pr-review-advisor-mode` |
+| `AntaresAndBharani/gh-development-dashboard` | `<local-workspace>/gh-development-dashboard` | `.specify/*`, `specs/003-*`, `.github/workflows/pr-review.yml`, `.github/workflows/prompts/pr-review.md`, `architecture-registry.json`, `app/src/main/assets/architecture-registry.json`, `ArchitectureModels.kt`, 4 test files, `README.md`, `CHANGELOG.md` | `feat/003-pr-review-advisor-mode` |
 | `AntaresAndBharani/crosstrainingapp` | `%TEMP%\wt-advisor-crosstrainingapp` | `.github/workflows/pr-review.yml`, `.github/workflows/prompts/pr-review.md`, `scripts/tests/ClaudeWorkflows.Static.Tests.ps1`, `CHANGELOG.md` | `feat/pr-review-advisor-mode` |
 | `AntaresAndBharani/kerberito` | `%TEMP%\wt-advisor-kerberito` | `.github/workflows/pr-review.yml`, `.github/workflows/prompts/pr-review.md`, `tests/test_claude_workflows.py`, `CHANGELOG.md` | `feat/pr-review-advisor-mode` |
 | `AntaresAndBharani/darwin-trader` | `%TEMP%\wt-advisor-darwin-trader` | `.github/workflows/pr-review.yml`, `.github/workflows/prompts/pr-review.md`, `strategy_engine/tests/test_pr_review_workflow.py`, `CHANGELOG.md` | `feat/pr-review-advisor-mode` |

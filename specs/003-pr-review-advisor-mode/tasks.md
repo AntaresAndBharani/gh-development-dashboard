@@ -102,7 +102,7 @@ description: "Task list for Claude Opus 5.5 (High) + Opus Advisor Mode rollout a
 
 - [X] T034 Validate YAML syntax (`yaml.safe_load`) of all 8 modified `.github/workflows/pr-review.yml` files and verify `.github/workflows/claude.yml` is unmodified across all repos
 - [X] T035 Run `speckit-converge` assessment across `spec.md`, `plan.md`, `tasks.md`, `.specify/memory/constitution.md`, and all 8 repositories
-- [X] T036 Load `C:\Users\rogal\workspaces\Set-GhToken-Antares.ps1`, commit, push `feat/pr-review-advisor-mode`, open PRs against `main`, and remove temporary worktrees for all 7 sibling repos (`crosstrainingapp`, `kerberito`, `darwin-trader`, `retro-fighter`, `quant-trading-examples`, `biq-mcp`, `stock-manager-cli`)
+- [X] T036 Load the local GitHub token setup script (`$Env:GH_TOKEN`), commit, push `feat/pr-review-advisor-mode`, open PRs against `main`, and remove temporary worktrees for all 7 sibling repos (`crosstrainingapp`, `kerberito`, `darwin-trader`, `retro-fighter`, `quant-trading-examples`, `biq-mcp`, `stock-manager-cli`)
 - [X] T037 Explicitly stage modified/new files (without `git add -A`), commit, push `feat/003-pr-review-advisor-mode`, and open PR against `main` for `gh-development-dashboard`
 - [ ] T038 Monitor remote GitHub Actions checks across all 8 PRs and confirm CI + live PR review status
 
