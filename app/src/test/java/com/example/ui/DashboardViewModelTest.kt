@@ -503,10 +503,10 @@ class DashboardViewModelTest {
     @Test
     fun architectureComplianceUiState_initializesWith6LiveReposAndUpdatesOnFetch() = runTest(testDispatcher) {
         val initialCompliance = viewModel.architectureComplianceUiState.value
-        assertEquals("1.1.0", initialCompliance.practice.standardVersion)
+        assertEquals("1.2.0", initialCompliance.practice.standardVersion)
         assertEquals(6, initialCompliance.totalRepos)
-        assertEquals(2, initialCompliance.upToDateCount)
-        assertEquals(4, initialCompliance.outdatedCount)
+        assertEquals(6, initialCompliance.upToDateCount)
+        assertEquals(0, initialCompliance.outdatedCount)
 
         projectDao.insertProject(
             ProjectEntity(
@@ -529,14 +529,14 @@ class DashboardViewModelTest {
         val crossTrainingHealth = projects.first { it.repo == "crosstrainingapp" }
         assertNotNull(crossTrainingHealth.complianceStatus)
         assertEquals(ComplianceState.UP_TO_DATE, crossTrainingHealth.complianceStatus?.state)
-        assertEquals("1.1.0", crossTrainingHealth.complianceStatus?.syncedVersion)
-        assertEquals("1.1.0", crossTrainingHealth.complianceStatus?.targetVersion)
+        assertEquals("1.2.0", crossTrainingHealth.complianceStatus?.syncedVersion)
+        assertEquals("1.2.0", crossTrainingHealth.complianceStatus?.targetVersion)
 
         val quantHealth = projects.first { it.repo == "quant-trading-examples" }
         assertNotNull(quantHealth.complianceStatus)
-        assertEquals(ComplianceState.OUTDATED, quantHealth.complianceStatus?.state)
-        assertEquals("1.0.0", quantHealth.complianceStatus?.syncedVersion)
-        assertEquals("1.1.0", quantHealth.complianceStatus?.targetVersion)
+        assertEquals(ComplianceState.UP_TO_DATE, quantHealth.complianceStatus?.state)
+        assertEquals("1.2.0", quantHealth.complianceStatus?.syncedVersion)
+        assertEquals("1.2.0", quantHealth.complianceStatus?.targetVersion)
     }
 
     @Test
@@ -547,7 +547,7 @@ class DashboardViewModelTest {
         val projects = seededViewModel.projectsHealth.value
         assertEquals(6, projects.size)
         assertTrue(projects.all { it.complianceStatus?.isImplemented == true })
-        assertEquals(2, projects.count { it.complianceStatus?.state == ComplianceState.UP_TO_DATE })
-        assertEquals(4, projects.count { it.complianceStatus?.state == ComplianceState.OUTDATED })
+        assertEquals(6, projects.count { it.complianceStatus?.state == ComplianceState.UP_TO_DATE })
+        assertEquals(0, projects.count { it.complianceStatus?.state == ComplianceState.OUTDATED })
     }
 }

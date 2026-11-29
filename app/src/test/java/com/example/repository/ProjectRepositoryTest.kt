@@ -13,6 +13,7 @@ import com.example.data.remote.PullRequestDto
 import com.example.data.remote.RepoContentDto
 import com.example.data.remote.RepoDto
 import com.example.data.remote.SubIssueDto
+import com.example.domain.ArchitectureRegistry
 import com.example.domain.ComplianceState
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.Flow
@@ -277,18 +278,33 @@ class ProjectRepositoryTest {
         assertEquals(ComplianceState.UP_TO_DATE, status.state)
         assertTrue(status.hasClaudeYml)
         assertTrue(status.hasPrReviewYml)
-        assertEquals("1.1.0", status.syncedVersion)
-        assertEquals("1.1.0", status.targetVersion)
+        assertEquals("1.2.0", status.syncedVersion)
+        assertEquals("1.2.0", status.targetVersion)
     }
 
     @Test
     fun checkRepoArchitectureCompliance_returnsOutdatedWhenBothWorkflowsExistAtOlderRegisteredVersion() = runTest {
-        val status = repository.checkRepoArchitectureCompliance("repo-examples", "quant-trading-examples")
+        val outdatedDoc = ArchitectureRegistry.DEFAULT_DOCUMENT.copy(
+            repositories = ArchitectureRegistry.DEFAULT_DOCUMENT.repositories.map { entry ->
+                if (entry.repoId == "repo-examples/quant-trading-examples") {
+                    entry.copy(syncedVersion = "1.1.0")
+                } else {
+                    entry
+                }
+            }
+        )
+        val outdatedRepo = ProjectRepository(
+            projectDao = projectDao,
+            gitHubService = gitHubService,
+            statusTransitionDao = statusTransitionDao,
+            architectureRegistry = outdatedDoc
+        )
+        val status = outdatedRepo.checkRepoArchitectureCompliance("repo-examples", "quant-trading-examples")
         assertEquals(ComplianceState.OUTDATED, status.state)
         assertTrue(status.hasClaudeYml)
         assertTrue(status.hasPrReviewYml)
-        assertEquals("1.0.0", status.syncedVersion)
-        assertEquals("1.1.0", status.targetVersion)
+        assertEquals("1.1.0", status.syncedVersion)
+        assertEquals("1.2.0", status.targetVersion)
     }
 
     @Test
@@ -310,7 +326,22 @@ class ProjectRepositoryTest {
         assertTrue(currentStatus.hasClaudeYml)
         assertTrue(currentStatus.hasPrReviewYml)
 
-        val outdatedStatus = repository.checkRepoArchitectureCompliance("AntaresAndBharani", "retro-fighter")
+        val outdatedDoc = ArchitectureRegistry.DEFAULT_DOCUMENT.copy(
+            repositories = ArchitectureRegistry.DEFAULT_DOCUMENT.repositories.map { entry ->
+                if (entry.repoId == "AntaresAndBharani/retro-fighter") {
+                    entry.copy(syncedVersion = "1.1.0")
+                } else {
+                    entry
+                }
+            }
+        )
+        val outdatedRepo = ProjectRepository(
+            projectDao = projectDao,
+            gitHubService = gitHubService,
+            statusTransitionDao = statusTransitionDao,
+            architectureRegistry = outdatedDoc
+        )
+        val outdatedStatus = outdatedRepo.checkRepoArchitectureCompliance("AntaresAndBharani", "retro-fighter")
         assertEquals(ComplianceState.OUTDATED, outdatedStatus.state)
         assertTrue(outdatedStatus.hasClaudeYml)
         assertTrue(outdatedStatus.hasPrReviewYml)
