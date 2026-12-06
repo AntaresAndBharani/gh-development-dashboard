@@ -30,8 +30,14 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.domain.ArchitectureComplianceSummary
+import com.example.domain.ArchitectureRegistry
 import com.example.domain.ComplianceState
 import com.example.domain.RepoComplianceStatus
+
+private val ComplianceGreen = Color(0xFF34A853)
+private val ComplianceAmberSurface = Color(0xFFFBBC04)
+private val ComplianceAmberContent = Color(0xFF9A5200)
+private val ComplianceRed = Color(0xFFBA1A1A)
 
 /**
  * Main expandable dashboard section displaying cross-repository Architecture & Way of Working
@@ -44,6 +50,41 @@ fun ArchitectureComplianceSection(
     initiallyExpanded: Boolean = false
 ) {
     var expanded by remember { mutableStateOf(initiallyExpanded) }
+    val needsSyncCount = summary.outdatedCount + summary.notImplementedCount
+    val isFullySynced = summary.totalRepos > 0 && summary.upToDateCount == summary.totalRepos
+    val headerIcon = when {
+        isFullySynced -> Icons.Default.Verified
+        summary.notImplementedCount > 0 -> Icons.Default.ErrorOutline
+        else -> Icons.Default.WarningAmber
+    }
+    val headerIconTint = when {
+        isFullySynced -> ComplianceGreen
+        summary.notImplementedCount > 0 -> ComplianceRed
+        else -> ComplianceAmberContent
+    }
+    val subtitleText = when {
+        summary.totalRepos == 0 ->
+            "No tracked repositories · Target v${summary.practice.standardVersion}"
+        isFullySynced ->
+            "Synchronized across live repos · Updated ${summary.practice.lastUpdated}"
+        else ->
+            "$needsSyncCount ${if (needsSyncCount == 1) "repo" else "repos"} pending v${summary.practice.standardVersion} sync · Updated ${summary.practice.lastUpdated}"
+    }
+    val ratioBgBorderColor = when {
+        isFullySynced -> ComplianceGreen
+        summary.notImplementedCount > 0 -> ComplianceRed
+        else -> ComplianceAmberSurface
+    }
+    val ratioTextColor = when {
+        isFullySynced -> ComplianceGreen
+        summary.notImplementedCount > 0 -> ComplianceRed
+        else -> ComplianceAmberContent
+    }
+    val progressFillColor = when {
+        isFullySynced -> ComplianceGreen
+        summary.notImplementedCount > 0 && summary.upToDateCount == 0 -> ComplianceRed
+        else -> ComplianceAmberSurface
+    }
 
     Column(
         modifier = modifier
@@ -97,22 +138,25 @@ fun ArchitectureComplianceSection(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Column(modifier = Modifier.weight(1f)) {
+                    Column(modifier = Modifier.weight(1f).padding(end = 8.dp)) {
                         Row(
                             verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                            horizontalArrangement = Arrangement.spacedBy(6.dp)
                         ) {
                             Icon(
-                                imageVector = Icons.Default.Verified,
+                                imageVector = headerIcon,
                                 contentDescription = null,
-                                tint = Color(0xFF34A853),
+                                tint = headerIconTint,
                                 modifier = Modifier.size(18.dp)
                             )
                             Text(
                                 text = summary.practice.practiceName,
                                 style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.Bold,
-                                color = MaterialTheme.colorScheme.onSurface
+                                color = MaterialTheme.colorScheme.onSurface,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                                modifier = Modifier.weight(1f, fill = false)
                             )
                             Surface(
                                 shape = RoundedCornerShape(8.dp),
@@ -125,13 +169,15 @@ fun ArchitectureComplianceSection(
                                     style = MaterialTheme.typography.labelSmall,
                                     fontWeight = FontWeight.Bold,
                                     color = MaterialTheme.colorScheme.primary,
+                                    maxLines = 1,
+                                    softWrap = false,
                                     modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp)
                                 )
                             }
                         }
                         Spacer(modifier = Modifier.height(4.dp))
                         Text(
-                            text = "Synchronized across live repos · Updated ${summary.practice.lastUpdated}",
+                            text = subtitleText,
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -143,30 +189,17 @@ fun ArchitectureComplianceSection(
                     ) {
                         Surface(
                             shape = RoundedCornerShape(12.dp),
-                            color = if (summary.upToDateCount == summary.totalRepos && summary.totalRepos > 0) {
-                                Color(0xFF34A853).copy(alpha = 0.15f)
-                            } else {
-                                Color(0xFFFBBC04).copy(alpha = 0.15f)
-                            },
-                            border = BorderStroke(
-                                1.dp,
-                                if (summary.upToDateCount == summary.totalRepos && summary.totalRepos > 0) {
-                                    Color(0xFF34A853).copy(alpha = 0.5f)
-                                } else {
-                                    Color(0xFFFBBC04).copy(alpha = 0.5f)
-                                }
-                            ),
+                            color = ratioBgBorderColor.copy(alpha = 0.15f),
+                            border = BorderStroke(1.dp, ratioBgBorderColor.copy(alpha = 0.5f)),
                             modifier = Modifier.testTag("architecture_summary_ratio")
                         ) {
                             Text(
                                 text = "${summary.upToDateCount}/${summary.totalRepos} Up to Date",
                                 style = MaterialTheme.typography.labelSmall,
                                 fontWeight = FontWeight.Bold,
-                                color = if (summary.upToDateCount == summary.totalRepos && summary.totalRepos > 0) {
-                                    Color(0xFF34A853)
-                                } else {
-                                    Color(0xFFFBBC04)
-                                },
+                                color = ratioTextColor,
+                                maxLines = 1,
+                                softWrap = false,
                                 modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
                             )
                         }
@@ -186,7 +219,28 @@ fun ArchitectureComplianceSection(
 
                 Spacer(modifier = Modifier.height(12.dp))
 
-                // Progress bar
+                // Rollout percentage label + progress bar
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        text = "Standard v${summary.practice.standardVersion} rollout",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    Text(
+                        text = "${summary.compliancePercent}%",
+                        style = MaterialTheme.typography.labelSmall,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        modifier = Modifier.testTag("architecture_compliance_percent")
+                    )
+                }
+
+                Spacer(modifier = Modifier.height(6.dp))
+
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -197,7 +251,7 @@ fun ArchitectureComplianceSection(
                         modifier = Modifier
                             .fillMaxHeight()
                             .fillMaxWidth((summary.compliancePercent / 100f).coerceIn(0f, 1f))
-                            .background(Color(0xFF34A853), CircleShape)
+                            .background(progressFillColor, CircleShape)
                     )
                 }
 
@@ -218,16 +272,16 @@ fun ArchitectureComplianceSection(
                         modifier = Modifier.weight(1f),
                         label = "Up to Date",
                         value = summary.upToDateCount.toString(),
-                        valueColor = Color(0xFF34A853)
+                        valueColor = ComplianceGreen
                     )
                     ComplianceStatBox(
                         modifier = Modifier.weight(1f),
                         label = "Needs Sync",
-                        value = (summary.outdatedCount + summary.notImplementedCount).toString(),
-                        valueColor = if (summary.outdatedCount + summary.notImplementedCount > 0) {
-                            Color(0xFFFBBC04)
-                        } else {
-                            MaterialTheme.colorScheme.onSurfaceVariant
+                        value = needsSyncCount.toString(),
+                        valueColor = when {
+                            summary.notImplementedCount > 0 -> ComplianceRed
+                            needsSyncCount > 0 -> ComplianceAmberContent
+                            else -> MaterialTheme.colorScheme.onSurfaceVariant
                         }
                     )
                 }
@@ -298,10 +352,10 @@ fun ArchitectureRepoRow(
     status: RepoComplianceStatus,
     modifier: Modifier = Modifier
 ) {
-    val (badgeColor, statusIcon) = when (status.state) {
-        ComplianceState.UP_TO_DATE -> Color(0xFF34A853) to Icons.Default.CheckCircle
-        ComplianceState.OUTDATED -> Color(0xFFFBBC04) to Icons.Default.WarningAmber
-        ComplianceState.NOT_IMPLEMENTED -> Color(0xFFBA1A1A) to Icons.Default.ErrorOutline
+    val (surfaceColor, contentColor, statusIcon) = when (status.state) {
+        ComplianceState.UP_TO_DATE -> Triple(ComplianceGreen, ComplianceGreen, Icons.Default.CheckCircle)
+        ComplianceState.OUTDATED -> Triple(ComplianceAmberSurface, ComplianceAmberContent, Icons.Default.WarningAmber)
+        ComplianceState.NOT_IMPLEMENTED -> Triple(ComplianceRed, ComplianceRed, Icons.Default.ErrorOutline)
     }
 
     Card(
@@ -323,12 +377,12 @@ fun ArchitectureRepoRow(
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    modifier = Modifier.weight(1f)
+                    modifier = Modifier.weight(1f).padding(end = 8.dp)
                 ) {
                     Icon(
                         imageVector = statusIcon,
                         contentDescription = status.state.displayName,
-                        tint = badgeColor,
+                        tint = contentColor,
                         modifier = Modifier.size(18.dp)
                     )
                     Column {
@@ -336,7 +390,9 @@ fun ArchitectureRepoRow(
                             text = status.repo,
                             style = MaterialTheme.typography.bodyMedium,
                             fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.onSurface
+                            color = MaterialTheme.colorScheme.onSurface,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
                         )
                         Text(
                             text = status.techStack,
@@ -352,27 +408,22 @@ fun ArchitectureRepoRow(
                 Column(horizontalAlignment = Alignment.End) {
                     Surface(
                         shape = RoundedCornerShape(6.dp),
-                        color = badgeColor.copy(alpha = 0.15f),
-                        border = BorderStroke(1.dp, badgeColor.copy(alpha = 0.5f)),
+                        color = surfaceColor.copy(alpha = 0.15f),
+                        border = BorderStroke(1.dp, surfaceColor.copy(alpha = 0.5f)),
                         modifier = Modifier.testTag("architecture_repo_state_${status.repo}")
                     ) {
                         Text(
                             text = status.state.displayName,
                             style = MaterialTheme.typography.labelSmall,
                             fontWeight = FontWeight.Bold,
-                            color = badgeColor,
+                            color = contentColor,
                             fontSize = 10.sp,
                             modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp)
                         )
                     }
                     Spacer(modifier = Modifier.height(2.dp))
-                    val versionLabel = if (status.syncedVersion != null) {
-                        "v${status.syncedVersion} · ${status.lastUpdated ?: ""}"
-                    } else {
-                        "Target v${status.targetVersion}"
-                    }
                     Text(
-                        text = versionLabel,
+                        text = ArchitectureRegistry.formatComplianceVersionMeta(status),
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.outlineVariant,
                         fontSize = 9.sp
@@ -391,10 +442,10 @@ fun ProjectComplianceBadge(
     status: RepoComplianceStatus,
     modifier: Modifier = Modifier
 ) {
-    val badgeColor = when (status.state) {
-        ComplianceState.UP_TO_DATE -> Color(0xFF34A853)
-        ComplianceState.OUTDATED -> Color(0xFFFBBC04)
-        ComplianceState.NOT_IMPLEMENTED -> Color(0xFFBA1A1A)
+    val (surfaceColor, contentColor) = when (status.state) {
+        ComplianceState.UP_TO_DATE -> ComplianceGreen to ComplianceGreen
+        ComplianceState.OUTDATED -> ComplianceAmberSurface to ComplianceAmberContent
+        ComplianceState.NOT_IMPLEMENTED -> ComplianceRed to ComplianceRed
     }
 
     val badgeText = when (status.state) {
@@ -405,8 +456,8 @@ fun ProjectComplianceBadge(
 
     Surface(
         shape = RoundedCornerShape(8.dp),
-        color = badgeColor.copy(alpha = 0.15f),
-        border = BorderStroke(1.dp, badgeColor.copy(alpha = 0.45f)),
+        color = surfaceColor.copy(alpha = 0.15f),
+        border = BorderStroke(1.dp, surfaceColor.copy(alpha = 0.45f)),
         modifier = modifier.testTag("project_compliance_badge_${status.repo}")
     ) {
         Row(
@@ -417,13 +468,13 @@ fun ProjectComplianceBadge(
             Box(
                 modifier = Modifier
                     .size(6.dp)
-                    .background(badgeColor, CircleShape)
+                    .background(surfaceColor, CircleShape)
             )
             Text(
                 text = badgeText,
                 style = MaterialTheme.typography.labelSmall,
                 fontWeight = FontWeight.SemiBold,
-                color = badgeColor,
+                color = contentColor,
                 fontSize = 10.sp
             )
         }
@@ -458,6 +509,11 @@ fun ProjectComplianceDetailsCard(
             text = "Stack: ${status.techStack}",
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurface
+        )
+        Text(
+            text = "Version: ${ArchitectureRegistry.formatComplianceVersionMeta(status)}",
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
         )
         Text(
             text = "Workflows: claude.yml (${if (status.hasClaudeYml) "Present" else "Missing"}) · pr-review.yml (${if (status.hasPrReviewYml) "Present" else "Missing"})",

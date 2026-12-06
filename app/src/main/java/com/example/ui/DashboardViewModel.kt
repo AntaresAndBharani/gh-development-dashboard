@@ -113,7 +113,7 @@ class DashboardViewModel(
 
         viewModelScope.launch {
             repository.allProjects.collectLatest { entities ->
-                val currentHealthMap = _projectsHealth.value.associateBy { it.id }
+                val currentHealthMap = _projectsHealth.value.associateBy { it.id.lowercase() }
                 
                 val updatedHealthList = entities.map { entity ->
                     val baselineCompliance = synchronized(this@DashboardViewModel) {
@@ -125,8 +125,8 @@ class DashboardViewModel(
                         hasPrReviewYml = null,
                         registry = repository.getArchitectureRegistry()
                     )
-                    currentHealthMap[entity.id]?.copy(
-                        complianceStatus = currentHealthMap[entity.id]?.complianceStatus ?: baselineCompliance
+                    currentHealthMap[entity.id.lowercase()]?.copy(
+                        complianceStatus = currentHealthMap[entity.id.lowercase()]?.complianceStatus ?: baselineCompliance
                     ) ?: ProjectHealth(
                         id = entity.id,
                         owner = entity.owner,
@@ -300,7 +300,7 @@ class DashboardViewModel(
 
     private fun updateProjectState(id: String, update: (ProjectHealth) -> ProjectHealth) {
         _projectsHealth.update { list ->
-            val updated = list.map { if (it.id == id) update(it) else it }
+            val updated = list.map { if (it.id.equals(id, ignoreCase = true)) update(it) else it }
             sortProjects(updated, _sortOption.value)
         }
     }
@@ -382,7 +382,7 @@ class DashboardViewModel(
             return
         }
 
-        if (_projectsHealth.value.any { it.id == "$owner/$repo" }) {
+        if (_projectsHealth.value.any { it.id.equals("$owner/$repo", ignoreCase = true) }) {
             _addProjectError.value = "Project already added"
             return
         }
@@ -401,6 +401,18 @@ class DashboardViewModel(
     }
 
     fun removeProject(id: String) {
+        val removedRepo = _projectsHealth.value
+            .firstOrNull { it.id.equals(id, ignoreCase = true) }
+            ?.repo ?: id.substringAfter('/', missingDelimiterValue = id)
+        val currentScope = _selectedScope.value
+        val scopeMatchesRemoved = currentScope != null && (
+            currentScope.equals(id, ignoreCase = true) ||
+                (currentScope.equals(removedRepo, ignoreCase = true) &&
+                    _projectsHealth.value.none { !it.id.equals(id, ignoreCase = true) && it.repo.equals(removedRepo, ignoreCase = true) })
+            )
+        if (scopeMatchesRemoved) {
+            setScopeFilter(null)
+        }
         viewModelScope.launch {
             repository.deleteProject(id)
             val isLiveCanonical = repository.getArchitectureRegistry().repositories.any {

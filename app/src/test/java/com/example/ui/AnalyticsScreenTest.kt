@@ -1,5 +1,9 @@
 package com.example.ui
 
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createComposeRule
 import com.example.domain.ProjectHealth
@@ -175,5 +179,64 @@ class AnalyticsScreenTest {
         assertEquals(SdlcStage.IN_PROGRESS, orderedStages[6])
         assertEquals(SdlcStage.PR_REVIEW, orderedStages[7])
         assertEquals(SdlcStage.DONE, orderedStages[8])
+    }
+
+    @Test
+    fun `AnalyticsSection renders empty caption when zero dwell time and no error`() {
+        val emptyState = AnalyticsUiState(
+            selectedTimeWindow = TimeWindow.THREE_DAYS,
+            selectedScope = null,
+            stageDwellTimes = SdlcStage.entries.map {
+                StageDwellTime(stage = it, durationMillis = 0L, transitionCount = 0)
+            },
+            totalDwellTimeMillis = 0L,
+            bottleneckStage = null,
+            isLoading = false,
+            error = null
+        )
+
+        composeTestRule.setContent {
+            MyApplicationTheme {
+                Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
+                    AnalyticsSection(
+                        uiState = emptyState,
+                        projects = sampleProjects,
+                        onTimeWindowSelected = {},
+                        onScopeSelected = {}
+                    )
+                }
+            }
+        }
+
+        composeTestRule.onNodeWithTag("analytics_empty_caption").performScrollTo().assertIsDisplayed()
+        composeTestRule.onNodeWithTag("analytics_error_banner").assertDoesNotExist()
+    }
+
+    @Test
+    fun `AnalyticsSection renders error banner when error is non-null`() {
+        val errorState = AnalyticsUiState(
+            selectedTimeWindow = TimeWindow.THREE_DAYS,
+            selectedScope = null,
+            stageDwellTimes = sampleStageDwellTimes,
+            totalDwellTimeMillis = 0L,
+            bottleneckStage = null,
+            isLoading = false,
+            error = "Failed to refresh issue transitions"
+        )
+
+        composeTestRule.setContent {
+            MyApplicationTheme {
+                AnalyticsSection(
+                    uiState = errorState,
+                    projects = sampleProjects,
+                    onTimeWindowSelected = {},
+                    onScopeSelected = {}
+                )
+            }
+        }
+
+        composeTestRule.onNodeWithTag("analytics_error_banner").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Failed to refresh issue transitions").assertIsDisplayed()
+        composeTestRule.onNodeWithTag("analytics_empty_caption").assertDoesNotExist()
     }
 }

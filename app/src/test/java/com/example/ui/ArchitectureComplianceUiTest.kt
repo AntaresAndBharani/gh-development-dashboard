@@ -28,7 +28,7 @@ class ArchitectureComplianceUiTest {
     val composeTestRule = createComposeRule()
 
     @Test
-    fun `ArchitectureComplianceSection renders summary header, version chip, and expands to show 6 live repos`() {
+    fun `ArchitectureComplianceSection renders summary header, version chip, and expands to show 7 live repos`() {
         val summary = ArchitectureRegistry.defaultComplianceSummary()
 
         composeTestRule.setContent {
@@ -41,9 +41,13 @@ class ArchitectureComplianceUiTest {
 
         composeTestRule.onNodeWithTag("architecture_compliance_card").assertIsDisplayed()
         composeTestRule.onNodeWithTag("architecture_version_chip", useUnmergedTree = true).assertIsDisplayed()
-        composeTestRule.onNodeWithText("v1.2.0", substring = true, useUnmergedTree = true).assertIsDisplayed()
+        composeTestRule.onNodeWithText("v1.3.0", useUnmergedTree = true).assertIsDisplayed()
         composeTestRule.onNodeWithTag("architecture_summary_ratio", useUnmergedTree = true).assertIsDisplayed()
-        composeTestRule.onNodeWithText("6/6 Up to Date", substring = true, useUnmergedTree = true).assertIsDisplayed()
+        composeTestRule.onNodeWithText("1/7 Up to Date", substring = true, useUnmergedTree = true).assertIsDisplayed()
+        composeTestRule.onNodeWithTag("architecture_compliance_percent", useUnmergedTree = true).assertIsDisplayed()
+        composeTestRule.onNodeWithText("14%", useUnmergedTree = true).assertIsDisplayed()
+        composeTestRule.onNodeWithText("6 repos pending v1.3.0 sync", substring = true, useUnmergedTree = true)
+            .assertIsDisplayed()
 
         // Initially collapsed
         composeTestRule.onNodeWithTag("architecture_repo_row_crosstrainingapp").assertDoesNotExist()
@@ -57,21 +61,38 @@ class ArchitectureComplianceUiTest {
         composeTestRule.onNodeWithTag("architecture_repo_row_kerberito").performScrollTo().assertIsDisplayed()
         composeTestRule.onNodeWithTag("architecture_repo_row_quant-trading-examples").performScrollTo().assertIsDisplayed()
         composeTestRule.onNodeWithTag("architecture_repo_row_retro-fighter").performScrollTo().assertIsDisplayed()
+        composeTestRule.onNodeWithTag("architecture_repo_row_x-account-skills").performScrollTo().assertIsDisplayed()
     }
 
     @Test
-    fun `ProjectComplianceBadge renders UP_TO_DATE, OUTDATED, and NOT_IMPLEMENTED states`() {
+    fun `ArchitectureComplianceSection renders 0 percent and empty helper when no repos are tracked`() {
+        val emptySummary = ArchitectureRegistry.buildArchitectureComplianceSummary(emptyList())
+
+        composeTestRule.setContent {
+            MyApplicationTheme {
+                ArchitectureComplianceSection(summary = emptySummary)
+            }
+        }
+
+        composeTestRule.onNodeWithText("0/0 Up to Date", useUnmergedTree = true).assertIsDisplayed()
+        composeTestRule.onNodeWithText("0%", useUnmergedTree = true).assertIsDisplayed()
+        composeTestRule.onNodeWithText("No tracked repositories", substring = true, useUnmergedTree = true)
+            .assertIsDisplayed()
+    }
+
+    @Test
+    fun `ProjectComplianceBadge and ProjectComplianceDetailsCard render UP_TO_DATE, OUTDATED, and NOT_IMPLEMENTED states`() {
         val upToDateStatus = RepoComplianceStatus(
-            repoId = "AntaresAndBharani/gh-development-dashboard",
+            repoId = "AntaresAndBharani/x-account-skills",
             owner = "AntaresAndBharani",
-            repo = "gh-development-dashboard",
-            techStack = "Kotlin / Jetpack Compose",
+            repo = "x-account-skills",
+            techStack = "Antigravity Plugin / Python 3 Stdlib / Agent Skills",
             state = ComplianceState.UP_TO_DATE,
             isImplemented = true,
             isUpToDate = true,
-            syncedVersion = "1.2.0",
-            targetVersion = "1.2.0",
-            lastUpdated = "2026-11-29",
+            syncedVersion = "1.3.0",
+            targetVersion = "1.3.0",
+            lastUpdated = "2026-12-06",
             hasClaudeYml = true,
             hasPrReviewYml = true
         )
@@ -80,7 +101,8 @@ class ArchitectureComplianceUiTest {
             repo = "legacy-repo",
             state = ComplianceState.OUTDATED,
             isUpToDate = false,
-            syncedVersion = "1.1.0"
+            syncedVersion = "1.2.0",
+            lastUpdated = "2026-11-29"
         )
         val missingStatus = upToDateStatus.copy(
             repoId = "AntaresAndBharani/missing-repo",
@@ -95,17 +117,18 @@ class ArchitectureComplianceUiTest {
 
         composeTestRule.setContent {
             MyApplicationTheme {
-                Column {
+                Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
                     ProjectComplianceBadge(status = upToDateStatus)
                     ProjectComplianceBadge(status = outdatedStatus)
                     ProjectComplianceBadge(status = missingStatus)
+                    ProjectComplianceDetailsCard(status = outdatedStatus)
                 }
             }
         }
 
-        composeTestRule.onNodeWithTag("project_compliance_badge_gh-development-dashboard", useUnmergedTree = true)
+        composeTestRule.onNodeWithTag("project_compliance_badge_x-account-skills", useUnmergedTree = true)
             .assertIsDisplayed()
-        composeTestRule.onNodeWithText("Up to Date · v1.2.0", substring = true, useUnmergedTree = true)
+        composeTestRule.onNodeWithText("Up to Date · v1.3.0", substring = true, useUnmergedTree = true)
             .assertIsDisplayed()
 
         composeTestRule.onNodeWithTag("project_compliance_badge_legacy-repo", useUnmergedTree = true)
@@ -116,6 +139,12 @@ class ArchitectureComplianceUiTest {
         composeTestRule.onNodeWithTag("project_compliance_badge_missing-repo", useUnmergedTree = true)
             .assertIsDisplayed()
         composeTestRule.onNodeWithText("Not Implemented", substring = true, useUnmergedTree = true)
+            .assertIsDisplayed()
+
+        composeTestRule.onNodeWithTag("project_compliance_details_legacy-repo", useUnmergedTree = true)
+            .performScrollTo()
+            .assertIsDisplayed()
+        composeTestRule.onNodeWithText("Version: v1.2.0 → v1.3.0 · 2026-11-29", useUnmergedTree = true)
             .assertIsDisplayed()
     }
 }

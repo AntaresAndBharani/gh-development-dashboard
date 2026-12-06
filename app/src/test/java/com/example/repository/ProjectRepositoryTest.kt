@@ -274,37 +274,22 @@ class ProjectRepositoryTest {
 
     @Test
     fun checkRepoArchitectureCompliance_returnsUpToDateWhenBothWorkflowsExistAndInRegistry() = runTest {
-        val status = repository.checkRepoArchitectureCompliance("AntaresAndBharani", "crosstrainingapp")
+        val status = repository.checkRepoArchitectureCompliance("AntaresAndBharani", "x-account-skills")
         assertEquals(ComplianceState.UP_TO_DATE, status.state)
         assertTrue(status.hasClaudeYml)
         assertTrue(status.hasPrReviewYml)
-        assertEquals("1.2.0", status.syncedVersion)
-        assertEquals("1.2.0", status.targetVersion)
+        assertEquals("1.3.0", status.syncedVersion)
+        assertEquals("1.3.0", status.targetVersion)
     }
 
     @Test
     fun checkRepoArchitectureCompliance_returnsOutdatedWhenBothWorkflowsExistAtOlderRegisteredVersion() = runTest {
-        val outdatedDoc = ArchitectureRegistry.DEFAULT_DOCUMENT.copy(
-            repositories = ArchitectureRegistry.DEFAULT_DOCUMENT.repositories.map { entry ->
-                if (entry.repoId == "repo-examples/quant-trading-examples") {
-                    entry.copy(syncedVersion = "1.1.0")
-                } else {
-                    entry
-                }
-            }
-        )
-        val outdatedRepo = ProjectRepository(
-            projectDao = projectDao,
-            gitHubService = gitHubService,
-            statusTransitionDao = statusTransitionDao,
-            architectureRegistry = outdatedDoc
-        )
-        val status = outdatedRepo.checkRepoArchitectureCompliance("repo-examples", "quant-trading-examples")
+        val status = repository.checkRepoArchitectureCompliance("repo-examples", "quant-trading-examples")
         assertEquals(ComplianceState.OUTDATED, status.state)
         assertTrue(status.hasClaudeYml)
         assertTrue(status.hasPrReviewYml)
-        assertEquals("1.1.0", status.syncedVersion)
-        assertEquals("1.2.0", status.targetVersion)
+        assertEquals("1.2.0", status.syncedVersion)
+        assertEquals("1.3.0", status.targetVersion)
     }
 
     @Test
@@ -321,27 +306,12 @@ class ProjectRepositoryTest {
     fun checkRepoArchitectureCompliance_fallsBackToRegistryWhenNetworkThrows() = runTest {
         gitHubService.shouldThrowNetworkErrorOnContent = true
 
-        val currentStatus = repository.checkRepoArchitectureCompliance("AntaresAndBharani", "crosstrainingapp")
+        val currentStatus = repository.checkRepoArchitectureCompliance("AntaresAndBharani", "x-account-skills")
         assertEquals(ComplianceState.UP_TO_DATE, currentStatus.state)
         assertTrue(currentStatus.hasClaudeYml)
         assertTrue(currentStatus.hasPrReviewYml)
 
-        val outdatedDoc = ArchitectureRegistry.DEFAULT_DOCUMENT.copy(
-            repositories = ArchitectureRegistry.DEFAULT_DOCUMENT.repositories.map { entry ->
-                if (entry.repoId == "AntaresAndBharani/retro-fighter") {
-                    entry.copy(syncedVersion = "1.1.0")
-                } else {
-                    entry
-                }
-            }
-        )
-        val outdatedRepo = ProjectRepository(
-            projectDao = projectDao,
-            gitHubService = gitHubService,
-            statusTransitionDao = statusTransitionDao,
-            architectureRegistry = outdatedDoc
-        )
-        val outdatedStatus = outdatedRepo.checkRepoArchitectureCompliance("AntaresAndBharani", "retro-fighter")
+        val outdatedStatus = repository.checkRepoArchitectureCompliance("AntaresAndBharani", "retro-fighter")
         assertEquals(ComplianceState.OUTDATED, outdatedStatus.state)
         assertTrue(outdatedStatus.hasClaudeYml)
         assertTrue(outdatedStatus.hasPrReviewYml)
@@ -361,17 +331,18 @@ class ProjectRepositoryTest {
     }
 
     @Test
-    fun seedLiveProjectsIfEmpty_insertsAll6LiveProjectsFromRegistry() = runTest {
+    fun seedLiveProjectsIfEmpty_insertsAll7LiveProjectsFromRegistry() = runTest {
         repository.seedLiveProjectsIfEmpty()
 
         val stored = projectDao.getAllProjects().first()
-        assertEquals(6, stored.size)
+        assertEquals(7, stored.size)
         assertTrue(stored.any { it.id == "AntaresAndBharani/crosstrainingapp" })
         assertTrue(stored.any { it.id == "AntaresAndBharani/retro-fighter" })
         assertTrue(stored.any { it.id == "AntaresAndBharani/darwin-trader" })
         assertTrue(stored.any { it.id == "AntaresAndBharani/gh-development-dashboard" })
         assertTrue(stored.any { it.id == "AntaresAndBharani/kerberito" })
         assertTrue(stored.any { it.id == "repo-examples/quant-trading-examples" })
+        assertTrue(stored.any { it.id == "AntaresAndBharani/x-account-skills" })
     }
 
     @Test
@@ -388,10 +359,11 @@ class ProjectRepositoryTest {
         repository.seedLiveProjectsIfEmpty()
 
         val stored = projectDao.getAllProjects().first()
-        assertEquals(7, stored.size)
+        assertEquals(8, stored.size)
         assertEquals(1, stored.count { it.id.equals("AntaresAndBharani/crosstrainingapp", ignoreCase = true) })
         assertTrue(stored.any { it.id == "antaresandbharani/crosstrainingapp" })
         assertTrue(stored.any { it.id == "custom/extra-repo" })
         assertTrue(stored.any { it.id == "repo-examples/quant-trading-examples" && it.owner == "repo-examples" && it.repo == "quant-trading-examples" })
+        assertTrue(stored.any { it.id == "AntaresAndBharani/x-account-skills" && it.owner == "AntaresAndBharani" && it.repo == "x-account-skills" })
     }
 }

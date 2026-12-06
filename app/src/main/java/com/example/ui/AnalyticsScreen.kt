@@ -111,6 +111,25 @@ fun AnalyticsSection(
                     onWindowSelected = onTimeWindowSelected
                 )
 
+                if (uiState.error != null) {
+                    Spacer(modifier = Modifier.height(10.dp))
+                    Surface(
+                        shape = RoundedCornerShape(10.dp),
+                        color = MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.45f),
+                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.error.copy(alpha = 0.5f)),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .testTag("analytics_error_banner")
+                    ) {
+                        Text(
+                            text = uiState.error,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onErrorContainer,
+                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp)
+                        )
+                    }
+                }
+
                 Spacer(modifier = Modifier.height(14.dp))
 
                 // Summary Stats Row
@@ -184,6 +203,20 @@ fun AnalyticsSection(
                     stageDwellTimes = uiState.stageDwellTimes,
                     bottleneckStage = uiState.bottleneckStage
                 )
+
+                if (uiState.totalDwellTimeMillis == 0L &&
+                    uiState.stageDwellTimes.all { it.transitionCount == 0 } &&
+                    !uiState.isLoading &&
+                    uiState.error == null
+                ) {
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Text(
+                        text = "No transition events recorded in this time window",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.testTag("analytics_empty_caption")
+                    )
+                }
             }
         }
 
