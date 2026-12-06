@@ -20,9 +20,9 @@ enum class ComplianceState(val displayName: String) {
 data class ArchitecturePracticeSpec(
     val practiceId: String = "claude-code-review",
     val practiceName: String = "Claude Code Review",
-    val description: String = "Standardized AntaresAndBharani Claude Opus 5.5 High + Opus Advisor GitHub App architecture (v1.2.0): interactive @claude mentions (claude.yml) and automated PR review with Opus Advisor Mode (--advisor opus, advisorModel: opus), headless CI hardening (--permission-mode default, --disallowedTools Agent/Task, synchronous-only execution, fail-fast missing-verdict guard), in-place auto-fix ([skip pr-review]), self-healing label governance, exact-SHA CI gating, squash-merge, and parent-story closure (pr-review.yml + prompts/pr-review.md).",
-    val standardVersion: String = "1.2.0",
-    val lastUpdated: String = "2026-11-29",
+    val description: String = "Standardized AntaresAndBharani Claude Sonnet (High) + Opus Advisor GitHub App architecture (v1.3.0): interactive @claude mentions (claude.yml) and automated PR review with floating latest Sonnet High + Opus Advisor Mode (--model sonnet --effort high --advisor opus, advisorModel: opus), headless CI hardening (--permission-mode default, --disallowedTools Agent/Task, synchronous-only execution, fail-fast missing-verdict guard), in-place auto-fix ([skip pr-review]), self-healing label governance, exact-SHA CI gating, squash-merge, and parent-story closure (pr-review.yml + prompts/pr-review.md).",
+    val standardVersion: String = "1.3.0",
+    val lastUpdated: String = "2026-12-06",
     val requiredFiles: List<String> = listOf(
         ".github/workflows/claude.yml",
         ".github/workflows/pr-review.yml",
@@ -99,7 +99,7 @@ data class ArchitectureComplianceSummary(
     val upToDateCount: Int = 0,
     val outdatedCount: Int = 0,
     val notImplementedCount: Int = 0,
-    val compliancePercent: Int = 100
+    val compliancePercent: Int = 0
 )
 
 /**
@@ -113,9 +113,9 @@ object ArchitectureRegistry {
     val DEFAULT_PRACTICE = ArchitecturePracticeSpec(
         practiceId = "claude-code-review",
         practiceName = "Claude Code Review",
-        description = "Standardized AntaresAndBharani Claude Opus 5.5 High + Opus Advisor GitHub App architecture (v1.2.0): interactive @claude mentions (claude.yml) and automated PR review with Opus Advisor Mode (--advisor opus, advisorModel: opus), headless CI hardening (--permission-mode default, --disallowedTools Agent/Task, synchronous-only execution, fail-fast missing-verdict guard), in-place auto-fix ([skip pr-review]), self-healing label governance, exact-SHA CI gating, squash-merge, and parent-story closure (pr-review.yml + prompts/pr-review.md).",
-        standardVersion = "1.2.0",
-        lastUpdated = "2026-11-29",
+        description = "Standardized AntaresAndBharani Claude Sonnet (High) + Opus Advisor GitHub App architecture (v1.3.0): interactive @claude mentions (claude.yml) and automated PR review with floating latest Sonnet High + Opus Advisor Mode (--model sonnet --effort high --advisor opus, advisorModel: opus), headless CI hardening (--permission-mode default, --disallowedTools Agent/Task, synchronous-only execution, fail-fast missing-verdict guard), in-place auto-fix ([skip pr-review]), self-healing label governance, exact-SHA CI gating, squash-merge, and parent-story closure (pr-review.yml + prompts/pr-review.md).",
+        standardVersion = "1.3.0",
+        lastUpdated = "2026-12-06",
         requiredFiles = listOf(
             CLAUDE_WORKFLOW_PATH,
             PR_REVIEW_WORKFLOW_PATH,
@@ -183,6 +183,16 @@ object ArchitectureRegistry {
             syncedVersion = "1.2.0",
             lastUpdated = "2026-11-29",
             notes = "Polls 'CI' on CURRENT_SHA; upgraded to v1.2.0 (Opus 5.5 High + Opus Advisor + headless CI hardening backport); validates PIT causality, SymPy/Numba indicators, entropy/stats/DSP proofs, Pine v6 transpiler, and pytest/ruff."
+        ),
+        RepoArchitectureEntry(
+            repoId = "AntaresAndBharani/x-account-skills",
+            owner = "AntaresAndBharani",
+            repo = "x-account-skills",
+            techStack = "Antigravity Plugin / Python 3 Stdlib / Agent Skills",
+            implemented = true,
+            syncedVersion = "1.3.0",
+            lastUpdated = "2026-12-06",
+            notes = "Polls 'Validate & Test' on CURRENT_SHA; uses actions/checkout@v7 (SHA-256 repo); v1.3.0 floating sonnet (High) + opus advisor in claude.yml and pr-review.yml with headless CI hardening, graceful token-skip guard for fork PRs, and stdlib unittest/plugin validation."
         )
     )
 
@@ -280,7 +290,7 @@ object ArchitectureRegistry {
         val upToDate = sorted.count { it.state == ComplianceState.UP_TO_DATE }
         val outdated = sorted.count { it.state == ComplianceState.OUTDATED }
         val notImplemented = sorted.count { it.state == ComplianceState.NOT_IMPLEMENTED }
-        val percent = if (total > 0) (upToDate * 100) / total else 100
+        val percent = if (total > 0) (upToDate * 100) / total else 0
 
         return ArchitectureComplianceSummary(
             practice = practice,
@@ -292,6 +302,21 @@ object ArchitectureRegistry {
             notImplementedCount = notImplemented,
             compliancePercent = percent
         )
+    }
+
+    /**
+     * Formats consistent version & date metadata across compliance surfaces.
+     */
+    fun formatComplianceVersionMeta(status: RepoComplianceStatus): String = when (status.state) {
+        ComplianceState.UP_TO_DATE -> listOfNotNull(
+            "v${status.syncedVersion?.takeIf { it.isNotBlank() } ?: status.targetVersion}",
+            status.lastUpdated?.takeIf { it.isNotBlank() }
+        ).joinToString(" · ")
+        ComplianceState.OUTDATED -> listOfNotNull(
+            "${status.syncedVersion?.takeIf { it.isNotBlank() }?.let { "v$it" } ?: "unregistered"} → v${status.targetVersion}",
+            status.lastUpdated?.takeIf { it.isNotBlank() }
+        ).joinToString(" · ")
+        ComplianceState.NOT_IMPLEMENTED -> "Target v${status.targetVersion}"
     }
 
     /**

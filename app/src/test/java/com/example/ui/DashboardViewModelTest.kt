@@ -501,18 +501,19 @@ class DashboardViewModelTest {
     }
 
     @Test
-    fun architectureComplianceUiState_initializesWith6LiveReposAndUpdatesOnFetch() = runTest(testDispatcher) {
+    fun architectureComplianceUiState_initializesWith7LiveReposAndUpdatesOnFetch() = runTest(testDispatcher) {
         val initialCompliance = viewModel.architectureComplianceUiState.value
-        assertEquals("1.2.0", initialCompliance.practice.standardVersion)
-        assertEquals(6, initialCompliance.totalRepos)
-        assertEquals(6, initialCompliance.upToDateCount)
-        assertEquals(0, initialCompliance.outdatedCount)
+        assertEquals("1.3.0", initialCompliance.practice.standardVersion)
+        assertEquals(7, initialCompliance.totalRepos)
+        assertEquals(1, initialCompliance.upToDateCount)
+        assertEquals(6, initialCompliance.outdatedCount)
+        assertEquals(14, initialCompliance.compliancePercent)
 
         projectDao.insertProject(
             ProjectEntity(
-                id = "AntaresAndBharani/crosstrainingapp",
+                id = "AntaresAndBharani/x-account-skills",
                 owner = "AntaresAndBharani",
-                repo = "crosstrainingapp"
+                repo = "x-account-skills"
             )
         )
         projectDao.insertProject(
@@ -526,28 +527,72 @@ class DashboardViewModelTest {
 
         val projects = viewModel.projectsHealth.value
         assertEquals(2, projects.size)
-        val crossTrainingHealth = projects.first { it.repo == "crosstrainingapp" }
-        assertNotNull(crossTrainingHealth.complianceStatus)
-        assertEquals(ComplianceState.UP_TO_DATE, crossTrainingHealth.complianceStatus?.state)
-        assertEquals("1.2.0", crossTrainingHealth.complianceStatus?.syncedVersion)
-        assertEquals("1.2.0", crossTrainingHealth.complianceStatus?.targetVersion)
+        val xSkillsHealth = projects.first { it.repo == "x-account-skills" }
+        assertNotNull(xSkillsHealth.complianceStatus)
+        assertEquals(ComplianceState.UP_TO_DATE, xSkillsHealth.complianceStatus?.state)
+        assertEquals("1.3.0", xSkillsHealth.complianceStatus?.syncedVersion)
+        assertEquals("1.3.0", xSkillsHealth.complianceStatus?.targetVersion)
 
         val quantHealth = projects.first { it.repo == "quant-trading-examples" }
         assertNotNull(quantHealth.complianceStatus)
-        assertEquals(ComplianceState.UP_TO_DATE, quantHealth.complianceStatus?.state)
+        assertEquals(ComplianceState.OUTDATED, quantHealth.complianceStatus?.state)
         assertEquals("1.2.0", quantHealth.complianceStatus?.syncedVersion)
-        assertEquals("1.2.0", quantHealth.complianceStatus?.targetVersion)
+        assertEquals("1.3.0", quantHealth.complianceStatus?.targetVersion)
     }
 
     @Test
-    fun autoSeedLiveProjects_seeds6LiveRepositoriesOnStartup() = runTest(testDispatcher) {
+    fun autoSeedLiveProjects_seeds7LiveRepositoriesOnStartup() = runTest(testDispatcher) {
         val seededViewModel = DashboardViewModel(repository, autoSeedLiveProjects = true)
         advanceUntilIdle()
 
         val projects = seededViewModel.projectsHealth.value
-        assertEquals(6, projects.size)
+        assertEquals(7, projects.size)
         assertTrue(projects.all { it.complianceStatus?.isImplemented == true })
-        assertEquals(6, projects.count { it.complianceStatus?.state == ComplianceState.UP_TO_DATE })
-        assertEquals(0, projects.count { it.complianceStatus?.state == ComplianceState.OUTDATED })
+        assertEquals(1, projects.count { it.complianceStatus?.state == ComplianceState.UP_TO_DATE })
+        assertEquals(6, projects.count { it.complianceStatus?.state == ComplianceState.OUTDATED })
+    }
+
+    @Test
+    fun addProject_rejectsCaseInsensitiveDuplicates_andRemoveProjectResetsSelectedScope() = runTest(testDispatcher) {
+        projectDao.insertProject(
+            ProjectEntity(
+                id = "AntaresAndBharani/x-account-skills",
+                owner = "AntaresAndBharani",
+                repo = "x-account-skills"
+            )
+        )
+        advanceUntilIdle()
+
+        viewModel.addProject("antaresandbharani/X-ACCOUNT-SKILLS")
+        assertEquals("Project already added", viewModel.addProjectError.value)
+
+        viewModel.setScopeFilter("AntaresAndBharani/x-account-skills")
+        assertEquals("AntaresAndBharani/x-account-skills", viewModel.selectedScope.value)
+
+        viewModel.removeProject("AntaresAndBharani/x-account-skills")
+        advanceUntilIdle()
+
+        assertNull(viewModel.selectedScope.value)
+        assertNull(viewModel.analyticsUiState.value.selectedScope)
+        assertTrue(viewModel.analyticsUiState.value.isGlobal)
+
+        // Verify short repo name scope also resets cleanly on removeProject
+        projectDao.insertProject(
+            ProjectEntity(
+                id = "custom/custom-repo",
+                owner = "custom",
+                repo = "custom-repo"
+            )
+        )
+        advanceUntilIdle()
+        viewModel.setScopeFilter("custom-repo")
+        assertEquals("custom-repo", viewModel.selectedScope.value)
+        viewModel.removeProject("custom/custom-repo")
+        advanceUntilIdle()
+        assertNull(viewModel.selectedScope.value)
+        assertTrue(viewModel.analyticsUiState.value.isGlobal)
+
+        viewModel.setSortOption(SortOption.SUBTASKS_DESC)
+        assertEquals(SortOption.SUBTASKS_DESC, viewModel.sortOption.value)
     }
 }

@@ -88,6 +88,7 @@ fun DashboardScreen(viewModel: DashboardViewModel) {
                             DropdownMenuItem(text = { Text("Name (Z-A)") }, onClick = { viewModel.setSortOption(SortOption.NAME_DESC); sortExpanded = false })
                             DropdownMenuItem(text = { Text("Most User Stories") }, onClick = { viewModel.setSortOption(SortOption.STORIES_DESC); sortExpanded = false })
                             DropdownMenuItem(text = { Text("Most PRs") }, onClick = { viewModel.setSortOption(SortOption.PRS_DESC); sortExpanded = false })
+                            DropdownMenuItem(text = { Text("Most Subtasks") }, onClick = { viewModel.setSortOption(SortOption.SUBTASKS_DESC); sortExpanded = false })
                         }
                     }
                 }
@@ -129,7 +130,18 @@ fun DashboardScreen(viewModel: DashboardViewModel) {
                     val totalStories = projects.sumOf { it.openStoriesCount }
                     val totalTasks = projects.sumOf { it.totalSubtasks }
                     val completedTasks = projects.sumOf { it.completedSubtasks }
+                    val showLoadingHero = projects.isNotEmpty() && (
+                        projects.all { it.isLoading } || (totalTasks == 0 && projects.any { it.isLoading })
+                    )
                     val healthPercent = if (totalTasks > 0) (completedTasks * 100) / totalTasks else 100
+                    val heroDisplay = if (showLoadingHero) "Syncing…" else "${healthPercent}%"
+                    val heroBarFraction = if (showLoadingHero) 0f else (healthPercent / 100f)
+                    val repoNoun = if (projects.size == 1) "repo" else "repos"
+                    val heroSubtitle = if (showLoadingHero) {
+                        "Refreshing repository health across ${projects.size} $repoNoun…"
+                    } else {
+                        "$totalStories user stories pending across all repos"
+                    }
                     
                     Card(
                         modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp),
@@ -141,7 +153,7 @@ fun DashboardScreen(viewModel: DashboardViewModel) {
                                 Column {
                                     Text("UNIFIED HEALTH", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.SemiBold, letterSpacing = 2.sp, color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.8f))
                                     Spacer(modifier = Modifier.height(4.dp))
-                                    Text("${healthPercent}%", style = MaterialTheme.typography.headlineLarge, fontWeight = FontWeight.Bold)
+                                    Text(heroDisplay, style = MaterialTheme.typography.headlineLarge, fontWeight = FontWeight.Bold)
                                 }
                                 Box(
                                     modifier = Modifier.background(Color.White.copy(alpha = 0.2f), RoundedCornerShape(16.dp)).padding(horizontal = 12.dp, vertical = 4.dp)
@@ -151,10 +163,10 @@ fun DashboardScreen(viewModel: DashboardViewModel) {
                             }
                             Spacer(modifier = Modifier.height(16.dp))
                             Box(modifier = Modifier.fillMaxWidth().height(8.dp).background(Color.White.copy(alpha = 0.2f), CircleShape)) {
-                                Box(modifier = Modifier.fillMaxHeight().fillMaxWidth(healthPercent / 100f).background(Color.White, CircleShape))
+                                Box(modifier = Modifier.fillMaxHeight().fillMaxWidth(heroBarFraction).background(Color.White, CircleShape))
                             }
                             Spacer(modifier = Modifier.height(12.dp))
-                            Text("$totalStories user stories pending across all repos", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.7f))
+                            Text(heroSubtitle, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.7f))
                         }
                     }
                 }
