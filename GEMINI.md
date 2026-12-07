@@ -29,7 +29,7 @@
 ### 3. Pre-PR Independent Audit & CI Watch Gate
 - **Trigger & Exemptions:** Applies before opening any Pull Request across all mounted repositories (in both remote and local modes), including small code, config, rule, or documentation changes. Exempt **only** for:
   1. Headless CI review jobs where subagents are disallowed (e.g., `pr-review.yml` / `prompts/pr-review.md` running with `--disallowedTools "Agent,Task"`),
-  2. Non-interactive scheduled pipeline tasks whose explicit task prompt instructs opening/updating a PR and exiting without CI polling, or
+  2. Non-interactive scheduled pipeline tasks (e.g., `scripts/local-pipeline/*.ps1` running `.antigravity/tasks/*.md` prompts headlessly via `--print`) that open or update a PR and then exit, deferring review, fixes, and merge to the separate `PR Review` step, or
   3. Explicit user-requested skip or draft-only PRs.
   This rule applies only during authorized implementation and PR workflows, complements each repository's required local verification suite and restrictions (such as no-emulator/no-E2E rules), and never overrides Rule 1 (`grill-me`) or Rule 2 (`plan`) read-only/stop gates.
 - **Fresh Read-Only Subagent & Handoff Brief:** After the target repository's local verification passes and before pushing or opening the PR, spawn a fresh read-only subagent (`research` in Antigravity, inheriting the active model) with a self-contained handoff brief (running any needed read-only GitHub/network lookups from the main agent since `research` runs offline) containing:
