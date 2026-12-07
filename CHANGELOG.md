@@ -22,6 +22,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Made `StageTransition.issueId` a required constructor parameter without default value in `AnalyticsModels.kt` to prevent silent cross-issue transition collisions.
 
 ### Added
+- **Always-Active Global Pre-PR Independent Audit & CI Watch Rule**:
+  - Added canonical cross-repository Rule 3 in `GEMINI.md` (auto-loaded in remote mode across all projects importing `gh-development-dashboard`) enforcing a fresh read-only `research` subagent 4-pillar pre-PR audit (plan fidelity, untouched-caller production blast radius, real bugs/edge cases/hygiene, and verification integrity), bounded remediation/escalation, a PR **Pre-PR Audit & Blast-Radius** summary block, and post-PR CI + automated PR Review monitoring.
+  - Added local Antigravity IDE parity mirror at `.agents/rules/02_global_pre_pr_audit_and_ci_watch.md` (`trigger: always_on`).
 - **Always-Active Global `plan` Workflow & Approval Gate Rule**:
   - Added canonical cross-repository Rule 2 in `GEMINI.md` (auto-loaded in remote mode across all projects importing `gh-development-dashboard`) enforcing a `research` subagent consistency audit, structured step-by-step plan, standalone `generative_ui` interactive HTML mockup (Populated, Empty, Error, plus Loading and screen switcher when applicable) for UI changes, and a strict read-only approval gate for `/plan`, `plan` skills, user-requested Plan mode, and explicit planning requests.
   - Added local Antigravity IDE parity mirror at `.agents/rules/01_global_plan_workflow.md` (`trigger: always_on`).
