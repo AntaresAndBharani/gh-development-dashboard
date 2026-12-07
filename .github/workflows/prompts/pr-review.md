@@ -16,6 +16,8 @@ You are acting as the automated **PR Review & Auto-Fix Engineer (Claude Opus 5.5
    - Check **Environment Isolation & Repository Hygiene**:
      - Ensure machine-specific paths or personal secrets are never committed to repository files (`gradle.properties`, `.env`, etc.).
      - Verify unit test coverage (`app/src/test/`) for changed domain, repository, ViewModel, and Compose UI logic, and verify `CHANGELOG.md` (`## [Unreleased]`) is updated when appropriate.
+   - Check **Architecture Diagram Freshness (`docs/architecture.md`)**:
+     - Verify `docs/architecture.md` is updated in the PR whenever changes add, remove, or modify runtime/cloud systems, Room entities/migrations, external API/SDK integrations, auth/secret dependencies, feature call sites/triggers, background jobs, or CI/automation workflows/scripts (auto-fixing deterministic drift in-place when safe), and confirm the PR description attests `Architecture Impact`.
 2. **Run Lightweight Verification When Applicable:**
    - Do **not** run heavy Gradle builds inside this review job (full Android JVM unit tests and Debug APK compilation run automatically in the parallel `CI` workflow and are polled on the exact commit SHA before merging).
    - If `architecture-registry.json` was touched, run `diff -u architecture-registry.json app/src/main/assets/architecture-registry.json` to verify registry parity.

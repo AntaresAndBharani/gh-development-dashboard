@@ -34,13 +34,17 @@ Body:
 
 1. Address every blocking item from the feedback above, following the
    repo's existing conventions (MVVM/UDF, `StateFlow<UiState>`,
-   `kotlinx-coroutines-test`, fake repositories over Mockito). Never
-   weaken or delete an existing test assertion to force a pass.
+   `kotlinx-coroutines-test`, fake repositories over Mockito). Keep
+   `docs/architecture.md` synchronized in the same push if fix-up edits
+   add, remove, or modify runtime/cloud systems, Room storage, external
+   APIs/SDKs, auth/secret dependencies, feature call sites or triggers, or
+   CI/automation workflows/scripts. Never weaken or delete an existing
+   test assertion to force a pass.
 2. Run `.\gradlew.bat testDebugUnitTest`. If tests fail, fix and re-run,
    up to 3 attempts total.
 3. **If tests pass:** commit, push to this same branch
    (`git push origin {{BRANCH_NAME}}`), and post a comment on PR #{{PR_NUMBER}}
-   summarizing what changed and the test results. Then remove the
+   summarizing what changed, the `Architecture Impact` (`Updated docs/architecture.md (...)` or `None`), and the test results. Then remove the
    `review:changes-requested` label from the PR
    (`gh pr edit {{PR_NUMBER}} --remove-label "review:changes-requested"`) --
    this is what marks the round handled, don't skip it.

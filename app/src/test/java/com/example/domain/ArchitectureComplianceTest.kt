@@ -295,5 +295,57 @@ class ArchitectureComplianceTest {
         assertTrue(promptText.contains("CHANGES_REQUESTED"))
         assertTrue(promptText.contains("Advisor Mode Guidance"))
         assertTrue(promptText.contains("run_in_background"))
+        assertTrue(promptText.contains("docs/architecture.md"))
+    }
+
+    @Test
+    fun `architecture diagram standard rule, prompt hooks, README link, and baseline docs_architecture_md exist`() {
+        val archDoc = resolveRepoFile("docs/architecture.md")
+        val readme = resolveRepoFile("README.md")
+        val gemini = resolveRepoFile("GEMINI.md")
+        val rule1 = resolveRepoFile(".agents/rules/01_global_plan_workflow.md")
+        val rule2 = resolveRepoFile(".agents/rules/02_global_pre_pr_audit_and_ci_watch.md")
+        val rule3 = resolveRepoFile(".agents/rules/03_global_architecture_diagram_standard.md")
+        val ghPrReviewPrompt = resolveRepoFile(".github/workflows/prompts/pr-review.md")
+        val devImplementPrompt = resolveRepoFile(".antigravity/tasks/dev-test-implement.md")
+        val devFixupPrompt = resolveRepoFile(".antigravity/tasks/dev-test-fixup.md")
+        val localPrReviewPrompt = resolveRepoFile(".claude/tasks/pr-review.md")
+
+        listOf(
+            archDoc,
+            readme,
+            gemini,
+            rule1,
+            rule2,
+            rule3,
+            ghPrReviewPrompt,
+            devImplementPrompt,
+            devFixupPrompt,
+            localPrReviewPrompt
+        ).forEach { file ->
+            assertTrue("${file.path} must exist", file.exists())
+        }
+
+        val archText = archDoc.readText()
+        assertTrue(archText.contains("View 1"))
+        assertTrue(archText.contains("View 2"))
+        assertTrue(archText.contains("System & Infrastructure Inventory"))
+        assertTrue(archText.contains("Functionality"))
+        assertTrue(archText.contains("Automation & Pipeline Matrix"))
+        assertTrue(archText.contains("```mermaid"))
+
+        assertTrue(readme.readText().contains("docs/architecture.md"))
+
+        val geminiText = gemini.readText()
+        assertTrue(geminiText.contains("### 4."))
+        assertTrue(geminiText.contains("docs/architecture.md"))
+
+        val rule3Text = rule3.readText()
+        assertTrue(rule3Text.contains("trigger: always_on"))
+        assertTrue(rule3Text.contains("docs/architecture.md"))
+
+        listOf(rule1, rule2, ghPrReviewPrompt, devImplementPrompt, devFixupPrompt, localPrReviewPrompt).forEach { file ->
+            assertTrue("${file.path} must reference docs/architecture.md", file.readText().contains("docs/architecture.md"))
+        }
     }
 }
