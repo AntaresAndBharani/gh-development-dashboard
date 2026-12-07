@@ -1,4 +1,21 @@
-﻿# GitHub Development Dashboard - Project Instructions & Context
+# Global Agent Rules & GitHub Development Dashboard Instructions
+
+## Global / Cross-Repository Agent Rules (Always Active)
+
+> **Scope:** Because `AntaresAndBharani/gh-development-dashboard` is imported across all remote projects, every rule in this section applies **globally to ALL mounted repositories and workspaces** in the active session (not only `gh-development-dashboard`). This section is the canonical home for shared cross-project remote rules (mirrored in `.agents/rules/` for local Antigravity IDE parity). All sections below the divider apply **only** when working inside `AntaresAndBharani/gh-development-dashboard` and must not override another mounted project's stack, commands, or workflow rules.
+
+### 1. `grill-me` Is Refinement-Only (No Unsolicited Development)
+- **Trigger:** Applies whenever the user invokes `/grill-me`, any `grill-me` skill, or an explicit natural-language `"grill me"` refinement request (in either remote or local mode).
+- **Strict Read-Only Mode:** During and at the conclusion of a `grill-me` session, operate strictly read-only. You may explore codebases, git history, documentation, and GitHub issues/PRs read-only, ask clarifying questions one at a time with recommended answers, and synthesize findings. You MUST NOT create, edit, or delete any repository files (including code, configs, specs, or docs), mutate git state (branches, commits, pushes), run mutating/build/deploy commands, or create/modify GitHub issues, PRs, labels, or comments.
+- **Completion & Handoff Gate:** Always complete the full refinement interview and present a structured **Refined Requirement Summary** (directly in chat, or as a read-only conversation artifact if extensive), then **STOP**. Do NOT begin development or implementation unless:
+  1. The user explicitly and unambiguously instructed upfront in the initial prompt to proceed into implementation after refinement completes, **or**
+  2. The user replies after reviewing the summary with an explicit go-ahead (e.g., *"Proceed to implement"*, *"Go ahead and create the files/PR"*).
+- **No Implied Approval:** Never infer permission to start developing merely because the user answered the final interview question or confirmed the requirements.
+- **Non-`grill-me` Turns Unaffected:** Normal implementation requests that do not invoke `grill-me` follow standard project workflows.
+
+---
+
+# GitHub Development Dashboard - Repository-Specific Instructions (`gh-development-dashboard` Only)
 
 ## Project Overview
 - **Application:** GitHub Development Dashboard Android App (`com.example` / `com.aistudio.githubdash.kjhgf`)

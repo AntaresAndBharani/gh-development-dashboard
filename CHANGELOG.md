@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Changed
+- Scoped repository-specific Android/Gradle/SDLC sections in `GEMINI.md` explicitly to `AntaresAndBharani/gh-development-dashboard` beneath a new top-level **Global / Cross-Repository Agent Rules (Always Active)** section (and normalized `GEMINI.md` to UTF-8 without BOM), preventing cross-repo rule bleed when `gh-development-dashboard` is imported alongside sibling projects in remote mode.
 - Upgraded the canonical **Claude Code Review** target standard to `v1.3.0` (`architecture-registry.json`, `app/src/main/assets/architecture-registry.json`, `ArchitectureModels.kt`, `README.md`, and `.specify/memory/constitution.md` `v1.4.0`) adopting floating latest **Claude Sonnet (High) + Opus Advisor Mode** (`--model sonnet --effort high --advisor opus`, `settings: '{"advisorModel": "opus"}'` in both `claude.yml` and `pr-review.yml`). `AntaresAndBharani/x-account-skills` is synced at `1.3.0` while the 6 existing tracked repositories remain at `1.2.0` (`1/7 Up to Date`, `6 Outdated`) until migrated.
 - Fixed cross-screen UI & state consistency across `ArchitectureComplianceSection.kt`, `ArchitectureModels.kt`, `DashboardScreen.kt`, `DashboardViewModel.kt`, and `AnalyticsScreen.kt`: WCAG-accessible high-contrast amber foreground (`#9A5200`), state-aware header icon/subtitle/progress bar, `0%` empty-registry progress calculation, 360dp header truncation, unified `formatComplianceVersionMeta` display across all compliance cards, Hero card loading guard (`Syncing…`), `SortOption.SUBTASKS_DESC` menu item, case-insensitive duplicate project guard, `ScopeBar` reset on project removal, and `AnalyticsScreen` error banner & empty-window caption.
 - Upgraded the canonical **Claude Code Review** workflow standard to `v1.2.0` (`architecture-registry.json`, `app/src/main/assets/architecture-registry.json`, `ArchitectureModels.kt`, `README.md`, and `.specify/memory/constitution.md` `v1.3.0`), enabling **Claude Opus 5.5 High + Opus Advisor Mode** (`--advisor opus`, `settings: '{"advisorModel": "opus"}'`, and explicit advisor consultation guidance in `.github/workflows/prompts/pr-review.md`).
@@ -21,6 +22,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Made `StageTransition.issueId` a required constructor parameter without default value in `AnalyticsModels.kt` to prevent silent cross-issue transition collisions.
 
 ### Added
+- **Always-Active Global `grill-me` Refinement-Only Rule**:
+  - Added canonical cross-repository rule in `GEMINI.md` (auto-loaded in remote mode across all projects importing `gh-development-dashboard`) enforcing strict read-only refinement and an explicit handoff gate for `/grill-me`, `grill-me` skills, and explicit `"grill me"` requests.
+  - Added local Antigravity IDE parity mirror at `.agents/rules/00_global_grill_me_refinement_only.md` (`trigger: always_on`).
 - **X Account Skills (`AntaresAndBharani/x-account-skills`) Onboarding (`v1.3.0`)**:
   - Registered `AntaresAndBharani/x-account-skills` as the 7th tracked repository in `architecture-registry.json`, `app/src/main/assets/architecture-registry.json`, `ArchitectureRegistry.LIVE_REPOSITORIES`, and unit/Robolectric UI tests.
 - **Quant Trading Examples (`repo-examples/quant-trading-examples`) Workflow Onboarding**:
