@@ -58,7 +58,11 @@ knowing.
 2. **Architecture & code quality** — separation of concerns, Kotlin/Compose
    conventions already established in this repo, security (hardcoded
    secrets, input validation), performance (unnecessary recomposition,
-   leaks, unclosed resources).
+   leaks, unclosed resources), and `docs/architecture.md` freshness
+   (PRs adding, removing, or changing runtime/cloud systems, storage,
+   external APIs/SDKs, auth/secret dependencies, feature call sites or
+   triggers, or CI/automation workflows/scripts must update
+   `docs/architecture.md` cleanly and attest `Architecture Impact`).
 3. **Blocking vs. follow-up** — BLOCKING (`verdict: CHANGES_REQUESTED`):
    broken acceptance criteria, security flaws, regressions, unhandled
    crashes. FOLLOW-UP: refactors, minor perf, valuable-but-out-of-scope

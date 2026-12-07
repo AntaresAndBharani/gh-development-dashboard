@@ -27,7 +27,7 @@ Only if the active runtime truly lacks subagent support may you run the identica
 
 ## 4-Pillar Audit Contract & Severity Triage
 The auditor MUST evaluate all four pillars and classify findings strictly as **`BLOCKING`** (real bugs, unintended production regressions, plan mismatches, critical missing edge cases, or broken/weakened verification) vs. **`NON-BLOCKING`** (optional or stylistic nits):
-1. **Plan & Intent Fidelity / Scope Discipline:** Confirm every planned requirement is wired end-to-end with no silent omissions, dead wiring, or unintended scope creep.
+1. **Plan & Intent Fidelity / Scope Discipline:** Confirm every planned requirement is wired end-to-end with no silent omissions, dead wiring, or unintended scope creep. Verify `docs/architecture.md` freshness against the diff per Rule 4: a missing or stale `docs/architecture.md` update when runtime/cloud systems, storage, APIs/SDKs, auth/secret dependencies, feature call sites/triggers, background jobs/services, or CI/automation workflows changed is a **`BLOCKING`** finding.
 2. **Blast Radius & Production Regression Trace:** Read beyond the diff to trace untouched callers, consumers, shared state/models, schemas/migrations, API/serialization/CLI contracts, configs, and CI workflows to verify existing production functionality is not inadvertently altered or broken.
 3. **Real Bugs, Edge Cases & Hygiene:** Check null/empty/boundary/error states, concurrency/lifecycle races, backward compatibility, encoding/line-ending hygiene (UTF-8 without BOM, LF), and ensure zero committed secrets or machine-specific paths.
 4. **Verification & Test Integrity:** Confirm verification ran against the final diff, no existing test assertions were weakened, deleted, or skipped to force green, and tests genuinely exercise changed behavior and regression boundaries.
@@ -41,7 +41,8 @@ The auditor MUST evaluate all four pillars and classify findings strictly as **`
 Every PR body MUST include a concise **Pre-PR Audit & Blast-Radius** block documenting:
 1. **Behavioral Delta:** What behavior changed vs. intentionally untouched production areas/callers verified;
 2. **Audit Outcome:** Audit verdict, round count (or inline fallback flag), and `BLOCKING` findings fixed;
-3. **Residual Risks / Assumptions:** Any remaining assumptions, verification limits, or `None`.
+3. **Residual Risks / Assumptions:** Any remaining assumptions, verification limits, or `None`;
+4. **Architecture Impact:** `Updated docs/architecture.md (<summary>)` or `None`.
 
 ## Post-PR CI & Automated Review Watch
 After opening the PR, monitor all configured remote checks (`CI` workflows and automated `PR Review`, where present) against the live PR `HEAD` commit SHA (`gh pr checks` / `gh run watch`) until terminal completion:

@@ -40,7 +40,11 @@ Body:
    story's overall intent, not the subtask read in isolation. Follow the
    repo's existing conventions (MVVM/UDF architecture,
    `StateFlow<UiState>` from ViewModels, `kotlinx-coroutines-test`,
-   lightweight fake repositories over Mockito). Never weaken or delete an
+   lightweight fake repositories over Mockito). Check `docs/architecture.md`
+   before implementing and update it in the same commit/PR whenever the
+   change adds, removes, or modifies runtime/cloud systems, Room storage,
+   external APIs/SDKs, auth/secret dependencies, feature call sites or
+   triggers, or CI/automation workflows/scripts. Never weaken or delete an
    existing test assertion to force a pass.
 2. Run `.\gradlew.bat testDebugUnitTest`. If tests fail, fix and re-run,
    up to 3 attempts total.
@@ -48,8 +52,9 @@ Body:
    (`git push origin {{BRANCH_NAME}}`), and open a PR against `main`
    (`gh pr create`) titled after the subtask (strip any "[Subtask]: "
    prefix), with a body containing what changed, the actual test result
-   summary (not just "tests pass"), a link back to parent story
-   #{{STORY_NUMBER}}, and "Closes #{{SUBTASK_NUMBER}}". Then remove
+   summary (not just "tests pass"), an explicit `Architecture Impact:` line
+   (`Updated docs/architecture.md (...)` or `None`), a link back to parent
+   story #{{STORY_NUMBER}}, and "Closes #{{SUBTASK_NUMBER}}". Then remove
    `status:awaiting-approval` and add `status:in-progress` on subtask
    #{{SUBTASK_NUMBER}}. Do not touch the parent story's own labels.
 4. **If still failing after 3 attempts, or you hit a decision only the PO

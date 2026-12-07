@@ -9,6 +9,9 @@ Android application built with **Jetpack Compose**, **Kotlin**, and **Material 3
 - **Automated Releases & CI:** GitHub Actions CI verification ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)), Claude Opus 5.5 PR Review & Auto-Fix ([`.github/workflows/pr-review.yml`](.github/workflows/pr-review.yml)), and manual release workflow generating installable Android APKs attached directly to GitHub Releases.
 - **Graph Engineering SDLC:** Autonomous agentic pipeline covering Definition (Architect), Readiness Gate (Three Amigos), Implementation & TDD (Dev & Test), Code Review (PR Review), and Backlog Triage.
 
+## 🗺️ System & Infrastructure Architecture
+See [`docs/architecture.md`](docs/architecture.md) for the canonical runtime, cloud/API, Room storage, and delivery/SDLC automation diagrams, system inventory, and feature-to-system call matrix (kept synchronized under Global Rule 4 in [`GEMINI.md`](GEMINI.md)).
+
 ## 🏛️ Architecture Registry (`architecture-registry.json`)
 To keep heterogeneous repositories aligned on shared `AntaresAndBharani` practices (starting with **Claude Code Review**), this repository stores the canonical [`architecture-registry.json`](architecture-registry.json) and bundles a mirrored copy in [`app/src/main/assets/architecture-registry.json`](app/src/main/assets/architecture-registry.json).
 
