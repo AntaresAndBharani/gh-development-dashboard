@@ -17,13 +17,13 @@ class ArchitectureComplianceTest {
     }
 
     @Test
-    fun `parseRegistryJson parses bundled architecture-registry_json with 7 live repos at version 1_3_0`() {
+    fun `parseRegistryJson parses bundled architecture-registry_json with 9 live repos at version 1_3_0`() {
         val rootFile = resolveRepoFile("architecture-registry.json")
         val doc = ArchitectureRegistry.parseRegistryJson(rootFile.readText())
         assertEquals("claude-code-review", doc.practiceId)
         assertEquals("Claude Code Review", doc.practiceName)
         assertEquals("1.3.0", doc.standardVersion)
-        assertEquals("2026-12-06", doc.lastUpdated)
+        assertEquals("2026-12-20", doc.lastUpdated)
         assertEquals(
             listOf(
                 ".github/workflows/claude.yml",
@@ -32,7 +32,7 @@ class ArchitectureComplianceTest {
             ),
             doc.requiredFiles
         )
-        assertEquals(7, doc.repositories.size)
+        assertEquals(9, doc.repositories.size)
 
         val expectedIds = listOf(
             "AntaresAndBharani/crosstrainingapp",
@@ -41,7 +41,9 @@ class ArchitectureComplianceTest {
             "AntaresAndBharani/gh-development-dashboard",
             "AntaresAndBharani/kerberito",
             "repo-examples/quant-trading-examples",
-            "AntaresAndBharani/x-account-skills"
+            "AntaresAndBharani/x-account-skills",
+            "AntaresAndBharani/fractanomics-back",
+            "AntaresAndBharani/fractanomics-front"
         )
         assertEquals(expectedIds, doc.repositories.map { it.repoId })
         assertTrue(doc.repositories.all { it.implemented })
@@ -53,6 +55,8 @@ class ArchitectureComplianceTest {
         assertEquals("1.2.0", byId["AntaresAndBharani/kerberito"]?.syncedVersion)
         assertEquals("1.2.0", byId["repo-examples/quant-trading-examples"]?.syncedVersion)
         assertEquals("1.3.0", byId["AntaresAndBharani/x-account-skills"]?.syncedVersion)
+        assertEquals("1.3.0", byId["AntaresAndBharani/fractanomics-back"]?.syncedVersion)
+        assertEquals("1.3.0", byId["AntaresAndBharani/fractanomics-front"]?.syncedVersion)
     }
 
     @Test
@@ -69,7 +73,7 @@ class ArchitectureComplianceTest {
 
         val parsed = ArchitectureRegistry.parseRegistryJson(rootText)
         assertEquals("1.3.0", parsed.standardVersion)
-        assertEquals(7, parsed.repositories.size)
+        assertEquals(9, parsed.repositories.size)
     }
 
     @Test
@@ -181,19 +185,19 @@ class ArchitectureComplianceTest {
     }
 
     @Test
-    fun `buildArchitectureComplianceSummary aggregates counts across 7 live repos plus extra repo and handles empty list`() {
+    fun `buildArchitectureComplianceSummary aggregates counts across 9 live repos plus extra repo and handles empty list`() {
         val emptySummary = ArchitectureRegistry.buildArchitectureComplianceSummary(emptyList())
         assertEquals(0, emptySummary.totalRepos)
         assertEquals(0, emptySummary.compliancePercent)
         assertEquals(0, com.example.domain.ArchitectureComplianceSummary().compliancePercent)
 
         val defaultSummary = ArchitectureRegistry.defaultComplianceSummary()
-        assertEquals(7, defaultSummary.totalRepos)
-        assertEquals(1, defaultSummary.upToDateCount)
+        assertEquals(9, defaultSummary.totalRepos)
+        assertEquals(3, defaultSummary.upToDateCount)
         assertEquals(6, defaultSummary.outdatedCount)
         assertEquals(0, defaultSummary.notImplementedCount)
-        assertEquals(7, defaultSummary.implementedCount)
-        assertEquals(14, defaultSummary.compliancePercent)
+        assertEquals(9, defaultSummary.implementedCount)
+        assertEquals(33, defaultSummary.compliancePercent)
 
         val extraStatus = RepoComplianceStatus(
             repoId = "custom/extra-repo",
@@ -214,12 +218,12 @@ class ArchitectureComplianceTest {
         )
 
         assertEquals("1.3.0", summary.practice.standardVersion)
-        assertEquals(8, summary.totalRepos)
-        assertEquals(1, summary.upToDateCount)
+        assertEquals(10, summary.totalRepos)
+        assertEquals(3, summary.upToDateCount)
         assertEquals(6, summary.outdatedCount)
         assertEquals(1, summary.notImplementedCount)
-        assertEquals(7, summary.implementedCount)
-        assertEquals(12, summary.compliancePercent)
+        assertEquals(9, summary.implementedCount)
+        assertEquals(30, summary.compliancePercent)
     }
 
     @Test

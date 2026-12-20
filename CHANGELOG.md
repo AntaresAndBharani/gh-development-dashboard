@@ -23,6 +23,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Made `StageTransition.issueId` a required constructor parameter without default value in `AnalyticsModels.kt` to prevent silent cross-issue transition collisions.
 
 ### Added
+- **Fractanomics Backend & Frontend (`AntaresAndBharani/fractanomics-back`, `AntaresAndBharani/fractanomics-front`) Onboarding (`v1.3.0`)**:
+  - Registered `AntaresAndBharani/fractanomics-back` and `AntaresAndBharani/fractanomics-front` as the 8th and 9th tracked repositories in `architecture-registry.json`, `app/src/main/assets/architecture-registry.json`, `ArchitectureRegistry.LIVE_REPOSITORIES`, `docs/architecture.md`, `README.md`, and unit/Robolectric UI tests (`3/9 Up to Date`, `6 Outdated`, `33%`).
+  - Synchronized `ArchitecturePracticeSpec.lastUpdated` default to `2026-12-20` (matching `DEFAULT_PRACTICE` and the registry JSON) and updated the Live Managed Repositories list in `.specify/memory/constitution.md`.
 - **Always-Active Global Repository Architecture & Infrastructure Diagram Standard (`docs/architecture.md`)**:
   - Added canonical cross-repository Rule 4 in `GEMINI.md` (and local Antigravity IDE parity mirror `.agents/rules/03_global_architecture_diagram_standard.md`, `trigger: always_on`) defining the standard two-view `docs/architecture.md` format (View 1: Runtime & Cloud Infrastructure Mermaid + System Inventory + Functionality → System Call Matrix; View 2: Delivery & Dev/AI Automation Mermaid + Automation & Pipeline Matrix), trigger-based update policy with explicit `Architecture Impact` attestations, and secret-name hygiene.
   - Added baseline `docs/architecture.md` for `AntaresAndBharani/gh-development-dashboard`, linked it from `README.md`, and added contract coverage in `ArchitectureComplianceTest.kt`.
