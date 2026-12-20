@@ -115,7 +115,7 @@ object ArchitectureRegistry {
         practiceName = "Claude Code Review",
         description = "Standardized AntaresAndBharani Claude Sonnet (High) + Opus Advisor GitHub App architecture (v1.3.0): interactive @claude mentions (claude.yml) and automated PR review with floating latest Sonnet High + Opus Advisor Mode (--model sonnet --effort high --advisor opus, advisorModel: opus), headless CI hardening (--permission-mode default, --disallowedTools Agent/Task, synchronous-only execution, fail-fast missing-verdict guard), in-place auto-fix ([skip pr-review]), self-healing label governance, exact-SHA CI gating, squash-merge, and parent-story closure (pr-review.yml + prompts/pr-review.md).",
         standardVersion = "1.3.0",
-        lastUpdated = "2026-12-06",
+        lastUpdated = "2026-12-20",
         requiredFiles = listOf(
             CLAUDE_WORKFLOW_PATH,
             PR_REVIEW_WORKFLOW_PATH,
@@ -193,6 +193,26 @@ object ArchitectureRegistry {
             syncedVersion = "1.3.0",
             lastUpdated = "2026-12-06",
             notes = "Polls 'Validate & Test' on CURRENT_SHA; uses actions/checkout@v7 (SHA-256 repo); v1.3.0 floating sonnet (High) + opus advisor in claude.yml and pr-review.yml with headless CI hardening, graceful token-skip guard for fork PRs, and stdlib unittest/plugin validation."
+        ),
+        RepoArchitectureEntry(
+            repoId = "AntaresAndBharani/fractanomics-back",
+            owner = "AntaresAndBharani",
+            repo = "fractanomics-back",
+            techStack = "Python 3.12 / FastAPI / Cloud Run & GCS",
+            implemented = true,
+            syncedVersion = "1.3.0",
+            lastUpdated = "2026-12-20",
+            notes = "Polls 'CI' and 'PR Preview' on CURRENT_SHA; uses actions/checkout@v7 (SHA-256 repo); v1.3.0 floating sonnet (High) + opus advisor in claude.yml and pr-review.yml with headless CI hardening, merge-abort idempotency guard, core flow only (needs-human-review escalation, no story/subtask logic), and FastAPI/GCS/infra review prompt."
+        ),
+        RepoArchitectureEntry(
+            repoId = "AntaresAndBharani/fractanomics-front",
+            owner = "AntaresAndBharani",
+            repo = "fractanomics-front",
+            techStack = "React 19 / TypeScript / Vite / Cloud Run",
+            implemented = true,
+            syncedVersion = "1.3.0",
+            lastUpdated = "2026-12-20",
+            notes = "Polls 'CI' and 'PR Preview' on CURRENT_SHA; uses actions/checkout@v7 (SHA-256 repo); v1.3.0 floating sonnet (High) + opus advisor in claude.yml and pr-review.yml with headless CI hardening, merge-abort idempotency guard, core flow only (needs-human-review escalation, no story/subtask logic), and React/Vite/Nginx review prompt."
         )
     )
 

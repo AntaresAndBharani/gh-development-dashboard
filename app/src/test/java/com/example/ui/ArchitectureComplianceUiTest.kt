@@ -28,7 +28,7 @@ class ArchitectureComplianceUiTest {
     val composeTestRule = createComposeRule()
 
     @Test
-    fun `ArchitectureComplianceSection renders summary header, version chip, and expands to show 7 live repos`() {
+    fun `ArchitectureComplianceSection renders summary header, version chip, and expands to show 9 live repos`() {
         val summary = ArchitectureRegistry.defaultComplianceSummary()
 
         composeTestRule.setContent {
@@ -43,9 +43,9 @@ class ArchitectureComplianceUiTest {
         composeTestRule.onNodeWithTag("architecture_version_chip", useUnmergedTree = true).assertIsDisplayed()
         composeTestRule.onNodeWithText("v1.3.0", useUnmergedTree = true).assertIsDisplayed()
         composeTestRule.onNodeWithTag("architecture_summary_ratio", useUnmergedTree = true).assertIsDisplayed()
-        composeTestRule.onNodeWithText("1/7 Up to Date", substring = true, useUnmergedTree = true).assertIsDisplayed()
+        composeTestRule.onNodeWithText("3/9 Up to Date", substring = true, useUnmergedTree = true).assertIsDisplayed()
         composeTestRule.onNodeWithTag("architecture_compliance_percent", useUnmergedTree = true).assertIsDisplayed()
-        composeTestRule.onNodeWithText("14%", useUnmergedTree = true).assertIsDisplayed()
+        composeTestRule.onNodeWithText("33%", useUnmergedTree = true).assertIsDisplayed()
         composeTestRule.onNodeWithText("6 repos pending v1.3.0 sync", substring = true, useUnmergedTree = true)
             .assertIsDisplayed()
 
@@ -57,6 +57,8 @@ class ArchitectureComplianceUiTest {
 
         composeTestRule.onNodeWithTag("architecture_repo_row_crosstrainingapp").performScrollTo().assertIsDisplayed()
         composeTestRule.onNodeWithTag("architecture_repo_row_darwin-trader").performScrollTo().assertIsDisplayed()
+        composeTestRule.onNodeWithTag("architecture_repo_row_fractanomics-back").performScrollTo().assertIsDisplayed()
+        composeTestRule.onNodeWithTag("architecture_repo_row_fractanomics-front").performScrollTo().assertIsDisplayed()
         composeTestRule.onNodeWithTag("architecture_repo_row_gh-development-dashboard").performScrollTo().assertIsDisplayed()
         composeTestRule.onNodeWithTag("architecture_repo_row_kerberito").performScrollTo().assertIsDisplayed()
         composeTestRule.onNodeWithTag("architecture_repo_row_quant-trading-examples").performScrollTo().assertIsDisplayed()

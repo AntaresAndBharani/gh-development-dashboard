@@ -501,13 +501,13 @@ class DashboardViewModelTest {
     }
 
     @Test
-    fun architectureComplianceUiState_initializesWith7LiveReposAndUpdatesOnFetch() = runTest(testDispatcher) {
+    fun architectureComplianceUiState_initializesWith9LiveReposAndUpdatesOnFetch() = runTest(testDispatcher) {
         val initialCompliance = viewModel.architectureComplianceUiState.value
         assertEquals("1.3.0", initialCompliance.practice.standardVersion)
-        assertEquals(7, initialCompliance.totalRepos)
-        assertEquals(1, initialCompliance.upToDateCount)
+        assertEquals(9, initialCompliance.totalRepos)
+        assertEquals(3, initialCompliance.upToDateCount)
         assertEquals(6, initialCompliance.outdatedCount)
-        assertEquals(14, initialCompliance.compliancePercent)
+        assertEquals(33, initialCompliance.compliancePercent)
 
         projectDao.insertProject(
             ProjectEntity(
@@ -541,14 +541,14 @@ class DashboardViewModelTest {
     }
 
     @Test
-    fun autoSeedLiveProjects_seeds7LiveRepositoriesOnStartup() = runTest(testDispatcher) {
+    fun autoSeedLiveProjects_seeds9LiveRepositoriesOnStartup() = runTest(testDispatcher) {
         val seededViewModel = DashboardViewModel(repository, autoSeedLiveProjects = true)
         advanceUntilIdle()
 
         val projects = seededViewModel.projectsHealth.value
-        assertEquals(7, projects.size)
+        assertEquals(9, projects.size)
         assertTrue(projects.all { it.complianceStatus?.isImplemented == true })
-        assertEquals(1, projects.count { it.complianceStatus?.state == ComplianceState.UP_TO_DATE })
+        assertEquals(3, projects.count { it.complianceStatus?.state == ComplianceState.UP_TO_DATE })
         assertEquals(6, projects.count { it.complianceStatus?.state == ComplianceState.OUTDATED })
     }
 

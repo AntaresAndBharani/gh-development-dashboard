@@ -331,11 +331,11 @@ class ProjectRepositoryTest {
     }
 
     @Test
-    fun seedLiveProjectsIfEmpty_insertsAll7LiveProjectsFromRegistry() = runTest {
+    fun seedLiveProjectsIfEmpty_insertsAll9LiveProjectsFromRegistry() = runTest {
         repository.seedLiveProjectsIfEmpty()
 
         val stored = projectDao.getAllProjects().first()
-        assertEquals(7, stored.size)
+        assertEquals(9, stored.size)
         assertTrue(stored.any { it.id == "AntaresAndBharani/crosstrainingapp" })
         assertTrue(stored.any { it.id == "AntaresAndBharani/retro-fighter" })
         assertTrue(stored.any { it.id == "AntaresAndBharani/darwin-trader" })
@@ -343,6 +343,8 @@ class ProjectRepositoryTest {
         assertTrue(stored.any { it.id == "AntaresAndBharani/kerberito" })
         assertTrue(stored.any { it.id == "repo-examples/quant-trading-examples" })
         assertTrue(stored.any { it.id == "AntaresAndBharani/x-account-skills" })
+        assertTrue(stored.any { it.id == "AntaresAndBharani/fractanomics-back" })
+        assertTrue(stored.any { it.id == "AntaresAndBharani/fractanomics-front" })
     }
 
     @Test
@@ -359,11 +361,13 @@ class ProjectRepositoryTest {
         repository.seedLiveProjectsIfEmpty()
 
         val stored = projectDao.getAllProjects().first()
-        assertEquals(8, stored.size)
+        assertEquals(10, stored.size)
         assertEquals(1, stored.count { it.id.equals("AntaresAndBharani/crosstrainingapp", ignoreCase = true) })
         assertTrue(stored.any { it.id == "antaresandbharani/crosstrainingapp" })
         assertTrue(stored.any { it.id == "custom/extra-repo" })
         assertTrue(stored.any { it.id == "repo-examples/quant-trading-examples" && it.owner == "repo-examples" && it.repo == "quant-trading-examples" })
         assertTrue(stored.any { it.id == "AntaresAndBharani/x-account-skills" && it.owner == "AntaresAndBharani" && it.repo == "x-account-skills" })
+        assertTrue(stored.any { it.id == "AntaresAndBharani/fractanomics-back" && it.owner == "AntaresAndBharani" && it.repo == "fractanomics-back" })
+        assertTrue(stored.any { it.id == "AntaresAndBharani/fractanomics-front" && it.owner == "AntaresAndBharani" && it.repo == "fractanomics-front" })
     }
 }
