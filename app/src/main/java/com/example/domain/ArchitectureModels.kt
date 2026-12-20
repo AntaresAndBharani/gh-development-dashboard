@@ -22,7 +22,7 @@ data class ArchitecturePracticeSpec(
     val practiceName: String = "Claude Code Review",
     val description: String = "Standardized AntaresAndBharani Claude Sonnet (High) + Opus Advisor GitHub App architecture (v1.3.0): interactive @claude mentions (claude.yml) and automated PR review with floating latest Sonnet High + Opus Advisor Mode (--model sonnet --effort high --advisor opus, advisorModel: opus), headless CI hardening (--permission-mode default, --disallowedTools Agent/Task, synchronous-only execution, fail-fast missing-verdict guard), in-place auto-fix ([skip pr-review]), self-healing label governance, exact-SHA CI gating, squash-merge, and parent-story closure (pr-review.yml + prompts/pr-review.md).",
     val standardVersion: String = "1.3.0",
-    val lastUpdated: String = "2026-12-06",
+    val lastUpdated: String = "2026-12-20",
     val requiredFiles: List<String> = listOf(
         ".github/workflows/claude.yml",
         ".github/workflows/pr-review.yml",

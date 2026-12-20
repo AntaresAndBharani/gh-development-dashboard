@@ -22,7 +22,7 @@ Machine-specific paths (such as `org.gradle.java.home` or local SDK paths) MUST 
 - **Platform & SDK**: Android (`compileSdk = 36`, `minSdk = 24`, `targetSdk = 36`), Kotlin 2.2.10, JVM target 17.
 - **UI Framework**: Jetpack Compose (Material 3) with responsive card layouts and explicit `testTag` semantics for automated Robolectric UI testing.
 - **Networking & Persistence**: Retrofit 2 + OkHttp + Moshi for GitHub REST API integration; Room 2.7.0 for local persistence.
-- **Live Managed Repositories**: `AntaresAndBharani/crosstrainingapp`, `AntaresAndBharani/retro-fighter`, `AntaresAndBharani/darwin-trader`, `AntaresAndBharani/gh-development-dashboard`, `AntaresAndBharani/kerberito`, `repo-examples/quant-trading-examples`, and `AntaresAndBharani/x-account-skills`.
+- **Live Managed Repositories**: `AntaresAndBharani/crosstrainingapp`, `AntaresAndBharani/retro-fighter`, `AntaresAndBharani/darwin-trader`, `AntaresAndBharani/gh-development-dashboard`, `AntaresAndBharani/kerberito`, `repo-examples/quant-trading-examples`, `AntaresAndBharani/x-account-skills`, `AntaresAndBharani/fractanomics-back`, and `AntaresAndBharani/fractanomics-front`.
 
 ## Development Workflow & Quality Gates
 
