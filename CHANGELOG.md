@@ -23,6 +23,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Made `StageTransition.issueId` a required constructor parameter without default value in `AnalyticsModels.kt` to prevent silent cross-issue transition collisions.
 
 ### Added
+- **`BasketIQ/*`-Scoped Functional Changelog Gate Rule**:
+  - Added cross-repository Section 5 in `GEMINI.md` (applies **only** inside `BasketIQ/*` repositories; no behavioral change for `AntaresAndBharani/*` or other non-BasketIQ repositories) requiring a pre-implementation Functional Changelog Yes/No prompt, bilingual (`es`/`en`) user-facing entries in `BasketIQ/biq-app-cfg` (`changelog/entries/<YYYY-MM-DD>-<slug>.json`), a `Functional Changelog: Added (...)` / `Functional Changelog: N/A (...)` PR attestation, and `staging` → `production` status promotion. Upstream canonical source: `BasketIQ/basketiq-wow/rules/15-functional-changelog.md`.
+  - Added local Antigravity IDE parity mirror at `.agents/rules/04_basketiq_functional_changelog.md` (`trigger: always_on`).
 - **Fractanomics Backend & Frontend (`AntaresAndBharani/fractanomics-back`, `AntaresAndBharani/fractanomics-front`) Onboarding (`v1.3.0`)**:
   - Registered `AntaresAndBharani/fractanomics-back` and `AntaresAndBharani/fractanomics-front` as the 8th and 9th tracked repositories in `architecture-registry.json`, `app/src/main/assets/architecture-registry.json`, `ArchitectureRegistry.LIVE_REPOSITORIES`, `docs/architecture.md`, `README.md`, and unit/Robolectric UI tests (`3/9 Up to Date`, `6 Outdated`, `33%`).
   - Synchronized `ArchitecturePracticeSpec.lastUpdated` default to `2026-12-20` (matching `DEFAULT_PRACTICE` and the registry JSON) and updated the Live Managed Repositories list in `.specify/memory/constitution.md`.
