@@ -74,6 +74,13 @@
   - **Explicit Attestation:** Every implementation plan (Rule 2) and PR description (Rule 3) MUST declare `Architecture Impact: Updated docs/architecture.md (<summary>)` or `Architecture Impact: None`.
 - **Security, Hygiene & Read-Only Gate Preservation:** Reference secret, token, and key **names only** (environment variables, Secret Manager names, GitHub Secret names) — never commit secret values, tokens, private keys, or machine-specific local paths; keep UTF-8 without BOM and LF line endings. Never overrides Rule 1 (`grill-me`) or Rule 2 (`plan`) read-only/stop gates; diagram updates occur only during authorized implementation turns.
 
+### 5. BasketIQ Functional Changelog Gate (`BasketIQ/*` Scope Only)
+- **Scope & Canonical Source:** Applies **only** when working inside `BasketIQ/*` repositories (never affects non-BasketIQ repositories such as `AntaresAndBharani/*`). Canonical rule lives in `BasketIQ/basketiq-wow/rules/15-functional-changelog.md` (mirrored in `.agents/rules/04_basketiq_functional_changelog.md` for local Antigravity IDE parity).
+- **Pre-Implementation Gate:** Before writing code on any `BasketIQ/*` implementation task (unless the user already answered Yes/No in the prompt), ask whether the change should be added to the Functional Changelog on `private.chispahoop.com/changelog`. Recommend **`No`** for pure internal refactors, CI/runner updates, test-only changes, ingress probes, or docs-only edits.
+- **Capture Intent (If `Yes`):** Confirm whether to create a **new entry** or **append PR(s) to an existing entry**, and align on the user-facing impact.
+- **Update & Link PRs:** As soon as the implementation PR(s) are opened, draft jargon-free **Spanish (`es`) and English (`en`)** user-facing `title` and `description` copy (zero internal endpoints, classes, or env vars) and open a lightweight PR in `BasketIQ/biq-app-cfg` creating/updating `changelog/entries/<YYYY-MM-DD>-<slug>.json` (default `status: "staging"` unless already live in production) listing every related `BasketIQ/*` PR URL. Validate with `python3 ops/changelog/build.py changelog/entries --check`. After merge, publish via a `v-changelog-<sha>` tag (`engine/changelog/` GCS prefix).
+- **PR Attestation & Promotion:** Include `Functional Changelog: Added (<entry-id> / BasketIQ/biq-app-cfg#<pr>)` or `Functional Changelog: N/A (<reason>)` in every `BasketIQ/*` implementation PR description. Whenever a feature/release is promoted to production, remind or update the matching `biq-app-cfg` entry `status` from `"staging"` to `"production"`.
+
 ---
 
 # GitHub Development Dashboard - Repository-Specific Instructions (`gh-development-dashboard` Only)
