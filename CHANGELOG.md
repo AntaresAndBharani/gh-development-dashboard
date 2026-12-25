@@ -23,6 +23,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Made `StageTransition.issueId` a required constructor parameter without default value in `AnalyticsModels.kt` to prevent silent cross-issue transition collisions.
 
 ### Added
+- **`AntaresAndBharani/crosstrainingapp`-Scoped UX Context Sync Rule**:
+  - Added cross-repository Section 6 in `GEMINI.md` (applies **only** inside `AntaresAndBharani/crosstrainingapp`; no behavioral change for other repositories) defining a post-release-only sync of verified UX tokens, components, navigation routes, data/codec contracts, and screen screenshots to Google Drive (`fractanomics/development/crosstrainingapp`, native Google Doc `CrossTraining UX Context` + `screenshots/` subfolder) with zero post-release git churn, headless JVM Compose screenshot parity across local and remote environments, and interim pending-status handling until the JVM screenshot harness PR lands in `crosstrainingapp`.
+  - Added local Antigravity IDE parity mirror at `.agents/rules/05_crosstrainingapp_ux_context_sync.md` (`trigger: always_on`).
 - **`BasketIQ/*`-Scoped Functional Changelog Gate Rule**:
   - Added cross-repository Section 5 in `GEMINI.md` (applies **only** inside `BasketIQ/*` repositories; no behavioral change for `AntaresAndBharani/*` or other non-BasketIQ repositories) requiring a pre-implementation Functional Changelog Yes/No prompt, bilingual (`es`/`en`) user-facing entries in `BasketIQ/biq-app-cfg` (`changelog/entries/<YYYY-MM-DD>-<slug>.json`), a `Functional Changelog: Added (...)` / `Functional Changelog: N/A (...)` PR attestation, and `staging` → `production` status promotion. Upstream canonical source: `BasketIQ/basketiq-wow/rules/15-functional-changelog.md`.
   - Added local Antigravity IDE parity mirror at `.agents/rules/04_basketiq_functional_changelog.md` (`trigger: always_on`).
