@@ -8,14 +8,14 @@ trigger: always_on
 ## Scope & Guardrail Compatibility
 - Applies **only** when working inside `AntaresAndBharani/crosstrainingapp` (never triggers on other repositories; structured cleanly for future expansion).
 - Never overrides Rule 1 (`grill-me`) or Rule 2 (`plan`) read-only/stop gates.
-- Respects `crosstrainingapp` Rule 4 (*No Emulator / Maestro / E2E Visual Tests*).
+- Respects `crosstrainingapp`'s repository-specific Rule 4 (*No Emulator / Maestro / E2E Visual Tests*).
 
 ## Trigger (Post-Release Only)
 Run this **only once after a release completes** — i.e., after a feature PR is merged to `main` and `.github/workflows/release.yml` finishes green (GitHub Release published for `main` HEAD) — or whenever the user explicitly invokes the post-release sync. Never run during intermediate coding or PR iterations.
 
 ## Diff Baseline & Skip Conditions
 1. Locate the `CrossTraining UX Context` Google Doc in Drive and read the **Last synced commit SHA** in Section 1 (*Metadata*).
-2. Diff from that SHA up to the newly released tag / `origin/main` HEAD (catching coalesced releases automatically). If the Google Doc does not yet exist in Drive, run a full initial bootstrap.
+2. Diff from that SHA up to the newly released tag / `origin/main` HEAD (catching coalesced releases automatically). If the Google Doc does not yet exist in Drive, run a full initial bootstrap. If the Doc exists but the recorded SHA is missing or unreachable (e.g., history rewrite), perform a full in-place re-sync of the existing Doc (never create a second Doc).
 3. **Skip completely** (and briefly report why) if no files changed in that diff range under:
    - Design tokens or themes: `design-system/`, `app/src/main/java/com/fractanomics/crosstraining/ui/theme/`, `app/src/main/res/values/`
    - Reusable UI components or screens: `app/src/main/java/com/fractanomics/crosstraining/ui/components/`, `app/src/main/java/com/fractanomics/crosstraining/ui/screens/`
@@ -33,7 +33,7 @@ Do **not** create a post-release git commit or PR in `crosstrainingapp` (elimina
 4. **Completion Report:** Return the clickable Google Doc URL (`gdocs readonly get-url`) plus a concise list of updated sections and screenshots.
 
 ## Required Google Doc Content (Target ≤ 350 Lines)
-Record exact code-verified symbols, file paths, parameter signatures, and field types — never paste full composable bodies, raw code dumps, or narrative changelogs. Keep content strictly UX/UI and client-contract focused, cross-linking `docs/architecture.md` on GitHub rather than duplicating Rule 4 cloud/CI infrastructure.
+Record exact code-verified symbols, file paths, parameter signatures, and field types — never paste full composable bodies, raw code dumps, or narrative changelogs. Keep content strictly UX/UI and client-contract focused, cross-linking `docs/architecture.md` on GitHub rather than duplicating Global Rule 4 (`docs/architecture.md`) cloud/CI infrastructure.
 
 Maintain these exact 6 sections:
 1. **Metadata**: Last synced release tag & commit SHA, Room schema version (`AppDatabase.kt`), target platform (`Android / Jetpack Compose / Material 3`), and link to `docs/architecture.md`.
