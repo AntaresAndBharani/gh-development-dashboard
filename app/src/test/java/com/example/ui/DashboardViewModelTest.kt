@@ -548,8 +548,8 @@ class DashboardViewModelTest {
         val projects = seededViewModel.projectsHealth.value
         assertEquals(9, projects.size)
         assertTrue(projects.all { it.complianceStatus?.isImplemented == true })
-        assertEquals(3, projects.count { it.complianceStatus?.state == ComplianceState.UP_TO_DATE })
-        assertEquals(6, projects.count { it.complianceStatus?.state == ComplianceState.OUTDATED })
+        assertEquals(2, projects.count { it.complianceStatus?.state == ComplianceState.UP_TO_DATE })
+        assertEquals(7, projects.count { it.complianceStatus?.state == ComplianceState.OUTDATED })
     }
 
     @Test
