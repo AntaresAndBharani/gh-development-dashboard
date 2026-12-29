@@ -46,17 +46,18 @@ CI runs are non-interactive, so the plugin is configured to avoid prompts and sl
 | `ENABLE_PATTERN_RULES` | `1` | Keep deterministic pattern-based edit checks. |
 | `ENABLE_STOP_REVIEW` | `0` | Disable the stop-time LLM review (blocks headless runs). |
 | `ENABLE_COMMIT_REVIEW` | `0` | Disable commit-time LLM review (duplicates PR review). |
+| `ENABLE_CODE_SECURITY_REVIEW` | `0` | Disable all `security-guidance` LLM review hooks in headless CI. |
 
 ## 5. Why `pr-review.yml` Auto-Merge and `security-review.yml` Auto-Remediation Are Kept
 
 The plugins **augment** the existing workflows rather than replace them:
 
-- `pr-review.yml` owns the governance loop: exact-SHA CI gating, in-place auto-fix (`[skip pr-review]`), label governance, `needs-human-review` escalation, and squash-merge. No plugin provides this.
+- `pr-review.yml` owns the governance loop: exact-SHA CI gating, in-place auto-fix (`[skip pr-review]`), label governance, `needs-human-review` escalation, and squash-merge. It also deterministically blocks untrusted PR-head hook execution and auto-merge whenever `.claude/plugins/**/hooks/**` changes or `needs-human-review` is set. No plugin provides this.
 - `security-review.yml` retains OAuth (`CLAUDE_CODE_OAUTH_TOKEN`) auto-remediation, which `claude-security` cannot do (report-only, no OAuth).
 
 ## 6. Weekly Update Workflow
 
-`.github/workflows/update-claude-plugins.yml` runs on Sundays (`fractanomics-back` 05:00 UTC, `fractanomics-front` 05:20 UTC) and `workflow_dispatch`. It runs the deterministic, stdlib-only `.github/workflows/scripts/sync_claude_plugins.py`, which re-vendors plugins from the latest upstream SHA and updates `manifest.json`. Changes go to a rolling PR on branch `chore/update-claude-plugins`. If any executable hook changes, the PR also gets the `needs-human-review` label, so `pr-review.yml` will not auto-merge it. It uses the default `GITHUB_TOKEN` only; no Anthropic secret is needed.
+`.github/workflows/update-claude-plugins.yml` runs on Sundays (`fractanomics-back` 05:00 UTC, `fractanomics-front` 05:20 UTC) and `workflow_dispatch`. It runs the deterministic, stdlib-only `.github/workflows/scripts/sync_claude_plugins.py`, which re-vendors plugins from the latest upstream SHA and updates `manifest.json`. Changes go to a rolling PR on branch `chore/update-claude-plugins`. If any executable hook changes, the PR also gets the `needs-human-review` label, and `pr-review.yml` deterministically blocks automated review and auto-merge until a human approves. It uses `ORCHESTRATION_PAT` when set, falling back to `GITHUB_TOKEN` (no Anthropic secret needed).
 
 ## 7. Rollout Checklist for Other Repositories
 
