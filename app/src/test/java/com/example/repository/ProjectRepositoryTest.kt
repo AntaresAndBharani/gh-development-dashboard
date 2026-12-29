@@ -274,12 +274,12 @@ class ProjectRepositoryTest {
 
     @Test
     fun checkRepoArchitectureCompliance_returnsUpToDateWhenBothWorkflowsExistAndInRegistry() = runTest {
-        val status = repository.checkRepoArchitectureCompliance("AntaresAndBharani", "x-account-skills")
+        val status = repository.checkRepoArchitectureCompliance("AntaresAndBharani", "fractanomics-back")
         assertEquals(ComplianceState.UP_TO_DATE, status.state)
         assertTrue(status.hasClaudeYml)
         assertTrue(status.hasPrReviewYml)
-        assertEquals("1.3.0", status.syncedVersion)
-        assertEquals("1.3.0", status.targetVersion)
+        assertEquals("1.4.0", status.syncedVersion)
+        assertEquals("1.4.0", status.targetVersion)
     }
 
     @Test
@@ -289,7 +289,7 @@ class ProjectRepositoryTest {
         assertTrue(status.hasClaudeYml)
         assertTrue(status.hasPrReviewYml)
         assertEquals("1.2.0", status.syncedVersion)
-        assertEquals("1.3.0", status.targetVersion)
+        assertEquals("1.4.0", status.targetVersion)
     }
 
     @Test
@@ -306,7 +306,7 @@ class ProjectRepositoryTest {
     fun checkRepoArchitectureCompliance_fallsBackToRegistryWhenNetworkThrows() = runTest {
         gitHubService.shouldThrowNetworkErrorOnContent = true
 
-        val currentStatus = repository.checkRepoArchitectureCompliance("AntaresAndBharani", "x-account-skills")
+        val currentStatus = repository.checkRepoArchitectureCompliance("AntaresAndBharani", "fractanomics-back")
         assertEquals(ComplianceState.UP_TO_DATE, currentStatus.state)
         assertTrue(currentStatus.hasClaudeYml)
         assertTrue(currentStatus.hasPrReviewYml)

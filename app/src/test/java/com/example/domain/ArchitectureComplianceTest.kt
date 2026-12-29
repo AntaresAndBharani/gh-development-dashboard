@@ -17,13 +17,13 @@ class ArchitectureComplianceTest {
     }
 
     @Test
-    fun `parseRegistryJson parses bundled architecture-registry_json with 9 live repos at version 1_3_0`() {
+    fun `parseRegistryJson parses bundled architecture-registry_json with 9 live repos at version 1_4_0`() {
         val rootFile = resolveRepoFile("architecture-registry.json")
         val doc = ArchitectureRegistry.parseRegistryJson(rootFile.readText())
         assertEquals("claude-code-review", doc.practiceId)
         assertEquals("Claude Code Review", doc.practiceName)
-        assertEquals("1.3.0", doc.standardVersion)
-        assertEquals("2026-12-20", doc.lastUpdated)
+        assertEquals("1.4.0", doc.standardVersion)
+        assertEquals("2026-12-29", doc.lastUpdated)
         assertEquals(
             listOf(
                 ".github/workflows/claude.yml",
@@ -55,8 +55,8 @@ class ArchitectureComplianceTest {
         assertEquals("1.2.0", byId["AntaresAndBharani/kerberito"]?.syncedVersion)
         assertEquals("1.2.0", byId["repo-examples/quant-trading-examples"]?.syncedVersion)
         assertEquals("1.3.0", byId["AntaresAndBharani/x-account-skills"]?.syncedVersion)
-        assertEquals("1.3.0", byId["AntaresAndBharani/fractanomics-back"]?.syncedVersion)
-        assertEquals("1.3.0", byId["AntaresAndBharani/fractanomics-front"]?.syncedVersion)
+        assertEquals("1.4.0", byId["AntaresAndBharani/fractanomics-back"]?.syncedVersion)
+        assertEquals("1.4.0", byId["AntaresAndBharani/fractanomics-front"]?.syncedVersion)
     }
 
     @Test
@@ -72,7 +72,7 @@ class ArchitectureComplianceTest {
         assertEquals(rootText, assetText)
 
         val parsed = ArchitectureRegistry.parseRegistryJson(rootText)
-        assertEquals("1.3.0", parsed.standardVersion)
+        assertEquals("1.4.0", parsed.standardVersion)
         assertEquals(9, parsed.repositories.size)
     }
 
@@ -81,7 +81,7 @@ class ArchitectureComplianceTest {
         val doc = ArchitectureRegistry.DEFAULT_DOCUMENT
         val status = ArchitectureRegistry.evaluateRepoCompliance(
             owner = "AntaresAndBharani",
-            repo = "x-account-skills",
+            repo = "fractanomics-back",
             hasClaudeYml = true,
             hasPrReviewYml = true,
             registry = doc
@@ -90,8 +90,8 @@ class ArchitectureComplianceTest {
         assertEquals(ComplianceState.UP_TO_DATE, status.state)
         assertTrue(status.isImplemented)
         assertTrue(status.isUpToDate)
-        assertEquals("1.3.0", status.syncedVersion)
-        assertEquals("1.3.0", status.targetVersion)
+        assertEquals("1.4.0", status.syncedVersion)
+        assertEquals("1.4.0", status.targetVersion)
         assertTrue(status.hasClaudeYml)
         assertTrue(status.hasPrReviewYml)
     }
@@ -111,7 +111,7 @@ class ArchitectureComplianceTest {
         assertTrue(outdatedRepoStatus.isImplemented)
         assertFalse(outdatedRepoStatus.isUpToDate)
         assertEquals("1.2.0", outdatedRepoStatus.syncedVersion)
-        assertEquals("1.3.0", outdatedRepoStatus.targetVersion)
+        assertEquals("1.4.0", outdatedRepoStatus.targetVersion)
 
         val bumpedTargetDoc = doc.copy(standardVersion = "2.0.0")
         val status = ArchitectureRegistry.evaluateRepoCompliance(
@@ -150,7 +150,7 @@ class ArchitectureComplianceTest {
         val doc = ArchitectureRegistry.DEFAULT_DOCUMENT
         val offlineCurrent = ArchitectureRegistry.evaluateRepoCompliance(
             owner = "AntaresAndBharani",
-            repo = "x-account-skills",
+            repo = "fractanomics-back",
             hasClaudeYml = null,
             hasPrReviewYml = null,
             registry = doc
@@ -193,11 +193,11 @@ class ArchitectureComplianceTest {
 
         val defaultSummary = ArchitectureRegistry.defaultComplianceSummary()
         assertEquals(9, defaultSummary.totalRepos)
-        assertEquals(3, defaultSummary.upToDateCount)
-        assertEquals(6, defaultSummary.outdatedCount)
+        assertEquals(2, defaultSummary.upToDateCount)
+        assertEquals(7, defaultSummary.outdatedCount)
         assertEquals(0, defaultSummary.notImplementedCount)
         assertEquals(9, defaultSummary.implementedCount)
-        assertEquals(33, defaultSummary.compliancePercent)
+        assertEquals(22, defaultSummary.compliancePercent)
 
         val extraStatus = RepoComplianceStatus(
             repoId = "custom/extra-repo",
@@ -208,7 +208,7 @@ class ArchitectureComplianceTest {
             isImplemented = false,
             isUpToDate = false,
             syncedVersion = null,
-            targetVersion = "1.3.0",
+            targetVersion = "1.4.0",
             lastUpdated = null,
             hasClaudeYml = false,
             hasPrReviewYml = false
@@ -217,24 +217,24 @@ class ArchitectureComplianceTest {
             statuses = defaultSummary.repositories + extraStatus
         )
 
-        assertEquals("1.3.0", summary.practice.standardVersion)
+        assertEquals("1.4.0", summary.practice.standardVersion)
         assertEquals(10, summary.totalRepos)
-        assertEquals(3, summary.upToDateCount)
-        assertEquals(6, summary.outdatedCount)
+        assertEquals(2, summary.upToDateCount)
+        assertEquals(7, summary.outdatedCount)
         assertEquals(1, summary.notImplementedCount)
         assertEquals(9, summary.implementedCount)
-        assertEquals(30, summary.compliancePercent)
+        assertEquals(20, summary.compliancePercent)
     }
 
     @Test
     fun `formatComplianceVersionMeta renders consistent version strings for all compliance states`() {
         val upToDate = ArchitectureRegistry.evaluateRepoCompliance(
             owner = "AntaresAndBharani",
-            repo = "x-account-skills",
+            repo = "fractanomics-back",
             hasClaudeYml = true,
             hasPrReviewYml = true
         )
-        assertEquals("v1.3.0 · 2026-12-06", ArchitectureRegistry.formatComplianceVersionMeta(upToDate))
+        assertEquals("v1.4.0 · 2026-12-29", ArchitectureRegistry.formatComplianceVersionMeta(upToDate))
 
         val outdated = ArchitectureRegistry.evaluateRepoCompliance(
             owner = "AntaresAndBharani",
@@ -242,10 +242,10 @@ class ArchitectureComplianceTest {
             hasClaudeYml = true,
             hasPrReviewYml = true
         )
-        assertEquals("v1.2.0 → v1.3.0 · 2026-11-29", ArchitectureRegistry.formatComplianceVersionMeta(outdated))
+        assertEquals("v1.2.0 → v1.4.0 · 2026-11-29", ArchitectureRegistry.formatComplianceVersionMeta(outdated))
 
         val blankVersionOutdated = outdated.copy(syncedVersion = "", lastUpdated = null)
-        assertEquals("unregistered → v1.3.0", ArchitectureRegistry.formatComplianceVersionMeta(blankVersionOutdated))
+        assertEquals("unregistered → v1.4.0", ArchitectureRegistry.formatComplianceVersionMeta(blankVersionOutdated))
 
         val missing = ArchitectureRegistry.evaluateRepoCompliance(
             owner = "other",
@@ -253,7 +253,7 @@ class ArchitectureComplianceTest {
             hasClaudeYml = false,
             hasPrReviewYml = false
         )
-        assertEquals("Target v1.3.0", ArchitectureRegistry.formatComplianceVersionMeta(missing))
+        assertEquals("Target v1.4.0", ArchitectureRegistry.formatComplianceVersionMeta(missing))
     }
 
     @Test
