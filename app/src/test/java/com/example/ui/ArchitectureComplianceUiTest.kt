@@ -85,10 +85,10 @@ class ArchitectureComplianceUiTest {
     @Test
     fun `ProjectComplianceBadge and ProjectComplianceDetailsCard render UP_TO_DATE, OUTDATED, and NOT_IMPLEMENTED states`() {
         val upToDateStatus = RepoComplianceStatus(
-            repoId = "AntaresAndBharani/x-account-skills",
+            repoId = "AntaresAndBharani/fractanomics-back",
             owner = "AntaresAndBharani",
-            repo = "x-account-skills",
-            techStack = "Antigravity Plugin / Python 3 Stdlib / Agent Skills",
+            repo = "fractanomics-back",
+            techStack = "Python 3.12 / FastAPI / Cloud Run & GCS",
             state = ComplianceState.UP_TO_DATE,
             isImplemented = true,
             isUpToDate = true,
@@ -128,7 +128,7 @@ class ArchitectureComplianceUiTest {
             }
         }
 
-        composeTestRule.onNodeWithTag("project_compliance_badge_x-account-skills", useUnmergedTree = true)
+        composeTestRule.onNodeWithTag("project_compliance_badge_fractanomics-back", useUnmergedTree = true)
             .assertIsDisplayed()
         composeTestRule.onNodeWithText("Up to Date · v1.4.0", substring = true, useUnmergedTree = true)
             .assertIsDisplayed()
