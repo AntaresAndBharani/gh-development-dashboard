@@ -503,17 +503,17 @@ class DashboardViewModelTest {
     @Test
     fun architectureComplianceUiState_initializesWith9LiveReposAndUpdatesOnFetch() = runTest(testDispatcher) {
         val initialCompliance = viewModel.architectureComplianceUiState.value
-        assertEquals("1.3.0", initialCompliance.practice.standardVersion)
+        assertEquals("1.4.0", initialCompliance.practice.standardVersion)
         assertEquals(9, initialCompliance.totalRepos)
-        assertEquals(3, initialCompliance.upToDateCount)
-        assertEquals(6, initialCompliance.outdatedCount)
-        assertEquals(33, initialCompliance.compliancePercent)
+        assertEquals(2, initialCompliance.upToDateCount)
+        assertEquals(7, initialCompliance.outdatedCount)
+        assertEquals(22, initialCompliance.compliancePercent)
 
         projectDao.insertProject(
             ProjectEntity(
-                id = "AntaresAndBharani/x-account-skills",
+                id = "AntaresAndBharani/fractanomics-back",
                 owner = "AntaresAndBharani",
-                repo = "x-account-skills"
+                repo = "fractanomics-back"
             )
         )
         projectDao.insertProject(
@@ -527,17 +527,17 @@ class DashboardViewModelTest {
 
         val projects = viewModel.projectsHealth.value
         assertEquals(2, projects.size)
-        val xSkillsHealth = projects.first { it.repo == "x-account-skills" }
-        assertNotNull(xSkillsHealth.complianceStatus)
-        assertEquals(ComplianceState.UP_TO_DATE, xSkillsHealth.complianceStatus?.state)
-        assertEquals("1.3.0", xSkillsHealth.complianceStatus?.syncedVersion)
-        assertEquals("1.3.0", xSkillsHealth.complianceStatus?.targetVersion)
+        val backHealth = projects.first { it.repo == "fractanomics-back" }
+        assertNotNull(backHealth.complianceStatus)
+        assertEquals(ComplianceState.UP_TO_DATE, backHealth.complianceStatus?.state)
+        assertEquals("1.4.0", backHealth.complianceStatus?.syncedVersion)
+        assertEquals("1.4.0", backHealth.complianceStatus?.targetVersion)
 
         val quantHealth = projects.first { it.repo == "quant-trading-examples" }
         assertNotNull(quantHealth.complianceStatus)
         assertEquals(ComplianceState.OUTDATED, quantHealth.complianceStatus?.state)
         assertEquals("1.2.0", quantHealth.complianceStatus?.syncedVersion)
-        assertEquals("1.3.0", quantHealth.complianceStatus?.targetVersion)
+        assertEquals("1.4.0", quantHealth.complianceStatus?.targetVersion)
     }
 
     @Test

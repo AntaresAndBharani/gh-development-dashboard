@@ -41,12 +41,12 @@ class ArchitectureComplianceUiTest {
 
         composeTestRule.onNodeWithTag("architecture_compliance_card").assertIsDisplayed()
         composeTestRule.onNodeWithTag("architecture_version_chip", useUnmergedTree = true).assertIsDisplayed()
-        composeTestRule.onNodeWithText("v1.3.0", useUnmergedTree = true).assertIsDisplayed()
+        composeTestRule.onNodeWithText("v1.4.0", useUnmergedTree = true).assertIsDisplayed()
         composeTestRule.onNodeWithTag("architecture_summary_ratio", useUnmergedTree = true).assertIsDisplayed()
-        composeTestRule.onNodeWithText("3/9 Up to Date", substring = true, useUnmergedTree = true).assertIsDisplayed()
+        composeTestRule.onNodeWithText("2/9 Up to Date", substring = true, useUnmergedTree = true).assertIsDisplayed()
         composeTestRule.onNodeWithTag("architecture_compliance_percent", useUnmergedTree = true).assertIsDisplayed()
-        composeTestRule.onNodeWithText("33%", useUnmergedTree = true).assertIsDisplayed()
-        composeTestRule.onNodeWithText("6 repos pending v1.3.0 sync", substring = true, useUnmergedTree = true)
+        composeTestRule.onNodeWithText("22%", useUnmergedTree = true).assertIsDisplayed()
+        composeTestRule.onNodeWithText("7 repos pending v1.4.0 sync", substring = true, useUnmergedTree = true)
             .assertIsDisplayed()
 
         // Initially collapsed
@@ -92,9 +92,9 @@ class ArchitectureComplianceUiTest {
             state = ComplianceState.UP_TO_DATE,
             isImplemented = true,
             isUpToDate = true,
-            syncedVersion = "1.3.0",
-            targetVersion = "1.3.0",
-            lastUpdated = "2026-12-06",
+            syncedVersion = "1.4.0",
+            targetVersion = "1.4.0",
+            lastUpdated = "2026-12-29",
             hasClaudeYml = true,
             hasPrReviewYml = true
         )
@@ -130,7 +130,7 @@ class ArchitectureComplianceUiTest {
 
         composeTestRule.onNodeWithTag("project_compliance_badge_x-account-skills", useUnmergedTree = true)
             .assertIsDisplayed()
-        composeTestRule.onNodeWithText("Up to Date · v1.3.0", substring = true, useUnmergedTree = true)
+        composeTestRule.onNodeWithText("Up to Date · v1.4.0", substring = true, useUnmergedTree = true)
             .assertIsDisplayed()
 
         composeTestRule.onNodeWithTag("project_compliance_badge_legacy-repo", useUnmergedTree = true)
@@ -146,7 +146,7 @@ class ArchitectureComplianceUiTest {
         composeTestRule.onNodeWithTag("project_compliance_details_legacy-repo", useUnmergedTree = true)
             .performScrollTo()
             .assertIsDisplayed()
-        composeTestRule.onNodeWithText("Version: v1.2.0 → v1.3.0 · 2026-11-29", useUnmergedTree = true)
+        composeTestRule.onNodeWithText("Version: v1.2.0 → v1.4.0 · 2026-11-29", useUnmergedTree = true)
             .assertIsDisplayed()
     }
 }
