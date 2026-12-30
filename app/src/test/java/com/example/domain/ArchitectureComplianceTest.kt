@@ -23,7 +23,7 @@ class ArchitectureComplianceTest {
         assertEquals("claude-code-review", doc.practiceId)
         assertEquals("Claude Code Review", doc.practiceName)
         assertEquals("1.4.0", doc.standardVersion)
-        assertEquals("2026-12-29", doc.lastUpdated)
+        assertEquals("2026-12-30", doc.lastUpdated)
         assertEquals(
             listOf(
                 ".github/workflows/claude.yml",
@@ -54,7 +54,7 @@ class ArchitectureComplianceTest {
         assertEquals("1.2.0", byId["AntaresAndBharani/darwin-trader"]?.syncedVersion)
         assertEquals("1.2.0", byId["AntaresAndBharani/kerberito"]?.syncedVersion)
         assertEquals("1.2.0", byId["repo-examples/quant-trading-examples"]?.syncedVersion)
-        assertEquals("1.3.0", byId["AntaresAndBharani/x-account-skills"]?.syncedVersion)
+        assertEquals("1.4.0", byId["AntaresAndBharani/x-account-skills"]?.syncedVersion)
         assertEquals("1.4.0", byId["AntaresAndBharani/fractanomics-back"]?.syncedVersion)
         assertEquals("1.4.0", byId["AntaresAndBharani/fractanomics-front"]?.syncedVersion)
     }
@@ -125,7 +125,7 @@ class ArchitectureComplianceTest {
         assertEquals(ComplianceState.OUTDATED, status.state)
         assertTrue(status.isImplemented)
         assertFalse(status.isUpToDate)
-        assertEquals("1.3.0", status.syncedVersion)
+        assertEquals("1.4.0", status.syncedVersion)
         assertEquals("2.0.0", status.targetVersion)
     }
 
@@ -193,11 +193,11 @@ class ArchitectureComplianceTest {
 
         val defaultSummary = ArchitectureRegistry.defaultComplianceSummary()
         assertEquals(9, defaultSummary.totalRepos)
-        assertEquals(2, defaultSummary.upToDateCount)
-        assertEquals(7, defaultSummary.outdatedCount)
+        assertEquals(3, defaultSummary.upToDateCount)
+        assertEquals(6, defaultSummary.outdatedCount)
         assertEquals(0, defaultSummary.notImplementedCount)
         assertEquals(9, defaultSummary.implementedCount)
-        assertEquals(22, defaultSummary.compliancePercent)
+        assertEquals(33, defaultSummary.compliancePercent)
 
         val extraStatus = RepoComplianceStatus(
             repoId = "custom/extra-repo",
@@ -219,11 +219,11 @@ class ArchitectureComplianceTest {
 
         assertEquals("1.4.0", summary.practice.standardVersion)
         assertEquals(10, summary.totalRepos)
-        assertEquals(2, summary.upToDateCount)
-        assertEquals(7, summary.outdatedCount)
+        assertEquals(3, summary.upToDateCount)
+        assertEquals(6, summary.outdatedCount)
         assertEquals(1, summary.notImplementedCount)
         assertEquals(9, summary.implementedCount)
-        assertEquals(20, summary.compliancePercent)
+        assertEquals(30, summary.compliancePercent)
     }
 
     @Test

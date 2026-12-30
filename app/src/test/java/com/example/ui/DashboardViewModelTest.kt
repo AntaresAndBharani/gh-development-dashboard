@@ -505,9 +505,9 @@ class DashboardViewModelTest {
         val initialCompliance = viewModel.architectureComplianceUiState.value
         assertEquals("1.4.0", initialCompliance.practice.standardVersion)
         assertEquals(9, initialCompliance.totalRepos)
-        assertEquals(2, initialCompliance.upToDateCount)
-        assertEquals(7, initialCompliance.outdatedCount)
-        assertEquals(22, initialCompliance.compliancePercent)
+        assertEquals(3, initialCompliance.upToDateCount)
+        assertEquals(6, initialCompliance.outdatedCount)
+        assertEquals(33, initialCompliance.compliancePercent)
 
         projectDao.insertProject(
             ProjectEntity(
@@ -548,8 +548,8 @@ class DashboardViewModelTest {
         val projects = seededViewModel.projectsHealth.value
         assertEquals(9, projects.size)
         assertTrue(projects.all { it.complianceStatus?.isImplemented == true })
-        assertEquals(2, projects.count { it.complianceStatus?.state == ComplianceState.UP_TO_DATE })
-        assertEquals(7, projects.count { it.complianceStatus?.state == ComplianceState.OUTDATED })
+        assertEquals(3, projects.count { it.complianceStatus?.state == ComplianceState.UP_TO_DATE })
+        assertEquals(6, projects.count { it.complianceStatus?.state == ComplianceState.OUTDATED })
     }
 
     @Test

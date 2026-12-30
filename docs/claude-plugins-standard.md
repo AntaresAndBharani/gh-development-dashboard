@@ -1,6 +1,6 @@
 # Claude Plugin Standard (v1.4.0)
 
-Canonical reference for the Claude Code plugin standard tracked by `architecture-registry.json` (`standardVersion: "1.4.0"`). It extends the v1.3.0 Claude Code Review standard (floating Sonnet High + Opus Advisor, headless CI hardening) and is first implemented in `AntaresAndBharani/fractanomics-back` and `AntaresAndBharani/fractanomics-front`. This repository only records the version; the files below live in the implementing repositories. Architecture/infra context: [`architecture.md`](architecture.md).
+Canonical reference for the Claude Code plugin standard tracked by `architecture-registry.json` (`standardVersion: "1.4.0"`). It extends the v1.3.0 Claude Code Review standard (floating Sonnet High + Opus Advisor, headless CI hardening) and is implemented in `AntaresAndBharani/fractanomics-back`, `AntaresAndBharani/fractanomics-front`, and `AntaresAndBharani/x-account-skills`. This repository only records the version; the files below live in the implementing repositories. Architecture/infra context: [`architecture.md`](architecture.md).
 
 ## 1. Catalog Evaluation (`anthropics/claude-plugins-official`)
 
@@ -57,7 +57,7 @@ The plugins **augment** the existing workflows rather than replace them:
 
 ## 6. Weekly Update Workflow
 
-`.github/workflows/update-claude-plugins.yml` runs on Sundays (`fractanomics-back` 05:00 UTC, `fractanomics-front` 05:20 UTC) and `workflow_dispatch`. It runs the deterministic, stdlib-only `.github/workflows/scripts/sync_claude_plugins.py`, which re-vendors plugins from the latest upstream SHA and updates `manifest.json`. Changes go to a rolling PR on branch `chore/update-claude-plugins`. If any executable hook changes, the PR also gets the `needs-human-review` label, and `pr-review.yml` deterministically blocks automated review and auto-merge until a human approves. It uses `ORCHESTRATION_PAT` when set, falling back to `GITHUB_TOKEN` (no Anthropic secret needed).
+`.github/workflows/update-claude-plugins.yml` runs on Sundays (`fractanomics-back` 05:00 UTC, `fractanomics-front` 05:20 UTC, `x-account-skills` 05:40 UTC; `security-review.yml` follows the same 20-minute stagger on Mon/Wed/Fri at 06:00/06:20/06:40 UTC) and `workflow_dispatch`. It runs the deterministic, stdlib-only `.github/workflows/scripts/sync_claude_plugins.py`, which re-vendors plugins from the latest upstream SHA and updates `manifest.json`. Changes go to a rolling PR on branch `chore/update-claude-plugins`. If any executable hook changes, the PR also gets the `needs-human-review` label, and `pr-review.yml` deterministically blocks automated review and auto-merge until a human approves. It uses `ORCHESTRATION_PAT` when set, falling back to `GITHUB_TOKEN` (no Anthropic secret needed).
 
 ## 7. Rollout Checklist for Other Repositories
 
