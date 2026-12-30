@@ -43,10 +43,10 @@ class ArchitectureComplianceUiTest {
         composeTestRule.onNodeWithTag("architecture_version_chip", useUnmergedTree = true).assertIsDisplayed()
         composeTestRule.onNodeWithText("v1.4.0", useUnmergedTree = true).assertIsDisplayed()
         composeTestRule.onNodeWithTag("architecture_summary_ratio", useUnmergedTree = true).assertIsDisplayed()
-        composeTestRule.onNodeWithText("2/9 Up to Date", substring = true, useUnmergedTree = true).assertIsDisplayed()
+        composeTestRule.onNodeWithText("3/9 Up to Date", substring = true, useUnmergedTree = true).assertIsDisplayed()
         composeTestRule.onNodeWithTag("architecture_compliance_percent", useUnmergedTree = true).assertIsDisplayed()
-        composeTestRule.onNodeWithText("22%", useUnmergedTree = true).assertIsDisplayed()
-        composeTestRule.onNodeWithText("7 repos pending v1.4.0 sync", substring = true, useUnmergedTree = true)
+        composeTestRule.onNodeWithText("33%", useUnmergedTree = true).assertIsDisplayed()
+        composeTestRule.onNodeWithText("6 repos pending v1.4.0 sync", substring = true, useUnmergedTree = true)
             .assertIsDisplayed()
 
         // Initially collapsed

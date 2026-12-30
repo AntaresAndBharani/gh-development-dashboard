@@ -22,7 +22,7 @@ data class ArchitecturePracticeSpec(
     val practiceName: String = "Claude Code Review",
     val description: String = "Standardized AntaresAndBharani Claude Sonnet (High) + Opus Advisor GitHub App architecture (v1.4.0): interactive @claude mentions (claude.yml) and automated PR review with floating latest Sonnet High + Opus Advisor Mode (--model sonnet --effort high --advisor opus, advisorModel: opus), headless CI hardening (--permission-mode default, --disallowedTools Agent/Task, synchronous-only execution, fail-fast missing-verdict guard), in-place auto-fix ([skip pr-review]), self-healing label governance, exact-SHA CI gating, squash-merge, and parent-story closure (pr-review.yml + prompts/pr-review.md). Vendors official Anthropic Claude Code plugins from anthropics/claude-plugins-official into .claude/plugins/ (local marketplace fractanomics-official-plugins, pinned via manifest.json) wired into claude.yml, pr-review.yml and security-review.yml, with repo CLAUDE.md, .claude/claude-security-guidance.md, and a weekly update-claude-plugins.yml workflow (rolling PR chore/update-claude-plugins, needs-human-review on executable hook changes).",
     val standardVersion: String = "1.4.0",
-    val lastUpdated: String = "2026-12-29",
+    val lastUpdated: String = "2026-12-30",
     val requiredFiles: List<String> = listOf(
         ".github/workflows/claude.yml",
         ".github/workflows/pr-review.yml",
@@ -115,7 +115,7 @@ object ArchitectureRegistry {
         practiceName = "Claude Code Review",
         description = "Standardized AntaresAndBharani Claude Sonnet (High) + Opus Advisor GitHub App architecture (v1.4.0): interactive @claude mentions (claude.yml) and automated PR review with floating latest Sonnet High + Opus Advisor Mode (--model sonnet --effort high --advisor opus, advisorModel: opus), headless CI hardening (--permission-mode default, --disallowedTools Agent/Task, synchronous-only execution, fail-fast missing-verdict guard), in-place auto-fix ([skip pr-review]), self-healing label governance, exact-SHA CI gating, squash-merge, and parent-story closure (pr-review.yml + prompts/pr-review.md). Vendors official Anthropic Claude Code plugins from anthropics/claude-plugins-official into .claude/plugins/ (local marketplace fractanomics-official-plugins, pinned via manifest.json) wired into claude.yml, pr-review.yml and security-review.yml, with repo CLAUDE.md, .claude/claude-security-guidance.md, and a weekly update-claude-plugins.yml workflow (rolling PR chore/update-claude-plugins, needs-human-review on executable hook changes).",
         standardVersion = "1.4.0",
-        lastUpdated = "2026-12-29",
+        lastUpdated = "2026-12-30",
         requiredFiles = listOf(
             CLAUDE_WORKFLOW_PATH,
             PR_REVIEW_WORKFLOW_PATH,
@@ -188,11 +188,11 @@ object ArchitectureRegistry {
             repoId = "AntaresAndBharani/x-account-skills",
             owner = "AntaresAndBharani",
             repo = "x-account-skills",
-            techStack = "Antigravity Plugin / Python 3 Stdlib / Agent Skills",
+            techStack = "Antigravity Plugin / Python 3 Stdlib / Local PWA",
             implemented = true,
-            syncedVersion = "1.3.0",
-            lastUpdated = "2026-12-06",
-            notes = "Polls 'Validate & Test' on CURRENT_SHA; uses actions/checkout@v7 (SHA-256 repo); v1.3.0 floating sonnet (High) + opus advisor in claude.yml and pr-review.yml with headless CI hardening, graceful token-skip guard for fork PRs, and stdlib unittest/plugin validation."
+            syncedVersion = "1.4.0",
+            lastUpdated = "2026-12-30",
+            notes = "Polls 'Validate & Test' on CURRENT_SHA; uses actions/checkout@v7 and actions/setup-python@v7 (SHA-256 repo); v1.4.0 floating sonnet (High) + opus advisor in claude.yml and pr-review.yml with headless CI hardening, hooks gate (needs-human-review), merge-abort idempotency guard, graceful token-skip guard, and stdlib unittest/plugin validation. Adds 8 vendored official Claude plugins (code-review, pr-review-toolkit, security-guidance, code-simplifier, claude-md-management, feature-dev, commit-commands, frontend-design) via .claude/plugins, CLAUDE.md, .claude/claude-security-guidance.md, scheduled security-review.yml (Mon/Wed/Fri 06:40 UTC) with OAuth auto-remediation, and weekly update-claude-plugins.yml (Sundays 05:40 UTC)."
         ),
         RepoArchitectureEntry(
             repoId = "AntaresAndBharani/fractanomics-back",
